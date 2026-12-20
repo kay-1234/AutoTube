@@ -77,3 +77,10 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-15（先行 PR #53）、作業先 feat/at-16。images.py の枚数失敗から成功。render.py→stills.prepare→素材保管を調査し、入力・比率・版・モデル・原価・利用条件とハッシュを記録。1枚変更で5枚再利用、破損時に旧版保持。sh tests/render.sh 成功。Runway実接続なし。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/images.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-17。
+
+PR #52 の追補 CI 成功。#47〜49 の失敗とは区別する。
+
+### AT-17　動画モード別の模擬タスクを永続化し重複依頼を遮断
+
+基点 feat/at-16（先行 PR #54）、作業先 feat/at-17。motion.py の404から成功。0/5/30秒、同時投入とタイムアウト後の同一ID、代替確認待ちを検証。レビューで不明分の予算維持と取得期限判定を確認。実プロバイダーへの送信なし。描画接続はAT-19。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/motion.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-18。
