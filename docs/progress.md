@@ -167,3 +167,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 fix/channel-operations（先行 PR #69）、作業先 feat/at-30。release.sh の定義不存在から設定検査成功。復元シェルの構文検査成功。空ホスト相当・復元の実行はCIで確認。TLS・実OAuth審査・配布許諾と削除窓口は未確定。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、sh tests/release.sh、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-31。
+
+### AT-31　模擬自動運転の同意と保留、対象PR先端での起動手順
+
+基点 feat/at-30（先行 PR #70）、作業先 feat/at-31。PR #69・#70 CI成功（復元含む）。README・setup・releaseを統一し#70の取得SHA一致。ECC主担当が同意境界と監査をレビュー。期限切れ・解除・3枠・再送防止を確認。自作fixtureの明示実行限定。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/automation.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-32。

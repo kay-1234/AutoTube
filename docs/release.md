@@ -4,7 +4,7 @@
 
 ## 初回
 
-1. [README](../README.md) の開発版で動作を確認して停止する。手元の Docker に必要な依存を用意し、空の専用プロジェクトで次を実行する。
+1. [README](../README.md) の手順1で対象PRの先端SHAを確認し、同じ作業ツリーで開発版を起動・確認して停止する。配布時はブランチを切り替えず、compose.release.yaml がそのコミットに含まれることを確認する。手元の Docker に必要な依存を用意し、空の専用プロジェクトで次を実行する。
 
 ```sh
 export COMPOSE_PROJECT_NAME=at-local

@@ -4,9 +4,9 @@
 
 ## 開発版を試す
 
-開発ブランチ `feat/at-29` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+試す対象の PR の最新コミットを使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. クローンしたリポジトリで `git switch feat/at-29` を実行する。
+1. 初回は `git clone https://github.com/kay-1234/AutoTube.git` の後に `cd AutoTube`。既存の作業があれば別の空ディレクトリにクローンする。対象の PR 番号を `N` に設定し、`git fetch origin "refs/pull/$N/head"` → `git switch --detach FETCH_HEAD` の順で実行する。`git rev-parse HEAD` と PR の先端 SHA が一致することを確認。すでに一致する場合は切替不要。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。
@@ -161,3 +161,6 @@ POST /slots/{id}/schedules に at（承認済み日時）、outcome（ok、lost�
 新しいプロジェクトで MEDIA_BACKEND=private を API と Worker の両方に指定する。実 R2 やネットワークを使わず、media ボリュームの objects 配下を使う。30日経過後は論理的に非表示。物理削除は行わない。POST /workspaces/{scope}/jobs/{id}/links で name と seconds（1〜300）を指定する。取得は署名、ロール、期限、管理範囲を照合し、API再起動時にも失効する。署名URLを共有しない。
 
 バックアップ前に API と Worker を停止する。同じ時点の PostgreSQL ダンプと media ボリュームを非公開で保管し、同じバックエンド設定の空環境に復元する。起動前に channel・制作 UUID・版別の manifest.json と SHA-256 を照合し、不一致なら起動を保留する。dotnet run --project tests/Assets で両方式の保存・復元契約を確認する。
+
+### 模擬自動運転
+既定は手動。管理者セッションと CSRF 検証の下で、連携済みの宛先・品質確認済みの自作素材を割り当てた枠（最大3件）・日次上限・7日以内の期限・非公開・規約同意を POST /automation に指定する。POST /automation/runs で一度だけ評価し、DELETE /automation で今後の実行を解除する。登録済みの模擬予約は別途取消が必要。リクエスト例は tests/automation.py。常駐実行や実送信は行わない。
