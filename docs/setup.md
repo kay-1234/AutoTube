@@ -103,3 +103,5 @@ POST /feeds/JP に xml フィールドで国別の固定 RSS 2.0 を投入。GET
 POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱う。regional と counts を独立指定。mockKey は真偽値で本物の鍵を渡さない。simulate429 時は60秒待機。月枠不足は state=budget。
 
 「企画候補」→「収集サンプルを表示」で新着・人気の検索、12万→15万の2点観測、固定RSSを投入する。space-demo と JP のテストデータが更新される。時刻は日本時間。
+
+企画候補で YouTube「月」を採用し、POST /channels/space-demo/drafts に job（新しいUUID）、topic（yt-moon）、scenario（normal）を渡す。検証済みの固定出典だけを扱い、検証成功後も review に留める。検査は search.py → rss.py → topics.py → drafts.py の順。

@@ -9,11 +9,11 @@ class Board {
 }
 
 static class Topics {
-    static string Key(Channel c)=>$"topics:{c.Id}:{c.Revision}";
+    public static string Key(Channel c)=>$"topics:{c.Id}:{c.Revision}";
     static bool Allowed(Channel c,string term)=>!string.IsNullOrWhiteSpace(term) && term.Length<=120 &&
         !c.Exclude.Any(word=>term.Contains(word,StringComparison.OrdinalIgnoreCase));
 
-    static async Task<Topic[]> Candidates(Channel c,FixtureStore store,Board board) {
+    public static async Task<Topic[]> Candidates(Channel c,FixtureStore store,Board board) {
         var topics=new List<Topic>(board.Manual);
         var window=await store.Read<SearchWindow>("youtube");
         if (window.Subscribers.TryGetValue($"{c.Id}:{c.Revision}",out var keys)) {
