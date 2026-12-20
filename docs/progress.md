@@ -89,3 +89,10 @@ PR #52 の追補 CI 成功。#47〜49 の失敗とは区別する。
 
 基点 feat/at-17（先行 PR #55）、作業先 feat/at-18。speech.py のイベント数失敗から成功。波形と6発話の開始差200ms以内、辞書と超過時の短縮候補・既存音声保持を確認。sh tests/render.sh でASSとSRTの初回250ms、画像再利用と尺を確認。PR #53 CI成功。自然音声は対象外。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/speech.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-19。
+
+PR #54 (720d934)、#55 (d02bc54)、#56 (3d05c9b) の CI 成功。
+
+### AT-19　台本から編集・品質判定・音声差し戻しまで接続
+
+基点 feat/at-18（先行 PR #56）、作業先 feat/at-19。quality.py は404と音声欠落検出失敗から成功。API・Workerビルドとmedia_check.py成功。採用企画→台帳→制作ID→素材版を調査。実MP4の音声欠落を検出し6枚・完了工程を維持して再多重化。出典・権利・合成表示は手動確認、黒画面・音量はFFmpeg。重複判定は切り口完全一致。レビューで常時公開不可を確認。実AI・知覚類似判定は対象外。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/quality.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は CI照合後にAT-20。
