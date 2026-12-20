@@ -43,7 +43,7 @@ flowchart TD
 
 ### AT-01　開発用Composeとヘルスチェックを用意する
 
-P0　｜　2 人日　｜　依存　なし　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-01%22)
+P0　｜　2 人日　｜　依存　なし　｜　[Issue #1](https://github.com/kay-1234/AutoTube/issues/1)
 
 **背景**　新規参加者が鍵を持たずに開発を始められるようにする。
 
@@ -61,7 +61,7 @@ P0　｜　2 人日　｜　依存　なし　｜　[Issueを検索](https://git
 
 ### AT-02　ビルド・テストと秘密情報検査をCIに組み込む
 
-P0　｜　1 人日　｜　依存　[AT-01](#at-01)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-02%22)
+P0　｜　1 人日　｜　依存　[AT-01](#at-01)　｜　[Issue #2](https://github.com/kay-1234/AutoTube/issues/2)
 
 **背景**　公開リポジトリで外部キーを使わずに変更を検証したい。
 
@@ -79,7 +79,7 @@ P0　｜　1 人日　｜　依存　[AT-01](#at-01)　｜　[Issueを検索](ht
 
 ### AT-03　チャンネル設定をバージョン付きで保存する
 
-P0　｜　2 人日　｜　依存　[AT-01](#at-01)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-03%22)
+P0　｜　2 人日　｜　依存　[AT-01](#at-01)　｜　[Issue #3](https://github.com/kay-1234/AutoTube/issues/3)
 
 **背景**　ジャンル変更が処理中の動画に混ざると再現できない。
 
@@ -97,7 +97,7 @@ P0　｜　2 人日　｜　依存　[AT-01](#at-01)　｜　[Issueを検索](ht
 
 ### AT-04　制作ジョブを永続化し、途中から再開する
 
-P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-04%22)
+P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issue #4](https://github.com/kay-1234/AutoTube/issues/4)
 
 **背景**　生成中の再起動で成果物を失ったり二重実行したりしないようにする。
 
@@ -115,7 +115,7 @@ P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](ht
 
 ### AT-05　台本とシーンの入力契約を検証する
 
-P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-05%22)
+P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issue #5](https://github.com/kay-1234/AutoTube/issues/5)
 
 **背景**　壊れた生成結果を編集工程に渡すと原価と待ち時間が増える。
 
@@ -133,7 +133,7 @@ P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](ht
 
 ### AT-06　FFmpegで縦型MP4と字幕を書き出す
 
-P0　｜　2 人日　｜　依存　[AT-05](#at-05)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-06%22)
+P0　｜　2 人日　｜　依存　[AT-05](#at-05)　｜　[Issue #6](https://github.com/kay-1234/AutoTube/issues/6)
 
 **背景**　最初に映像品質を外部サービスなしで確かめる。
 
@@ -151,7 +151,7 @@ P0　｜　2 人日　｜　依存　[AT-05](#at-05)　｜　[Issueを検索](ht
 
 ### AT-07　素材と完成版をローカルに保管する
 
-P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-05](#at-05)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-07%22)
+P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-05](#at-05)　｜　[Issue #7](https://github.com/kay-1234/AutoTube/issues/7)
 
 **背景**　完成版から台本や素材を辿って差し替えたい。
 
@@ -169,7 +169,7 @@ P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-05](#at-05)　｜�
 
 ### AT-08　画面からサンプルを生成しプレビューする
 
-P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-08%22)
+P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07)　｜　[Issue #8](https://github.com/kay-1234/AutoTube/issues/8)
 
 **背景**　一つの操作で制作全体の結合を検証する。
 
@@ -191,7 +191,7 @@ P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07)　｜　
 
 ### AT-09　YouTubeで新着と人気の候補を検索する
 
-P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-09%22)
+P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issue #9](https://github.com/kay-1234/AutoTube/issues/9)
 
 **背景**　累計人気と公開直後の動画を別々に発見したい。
 
@@ -209,7 +209,7 @@ P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](ht
 
 ### AT-10　動画ごとの再生数の変化を記録する
 
-P0　｜　1.5 人日　｜　依存　[AT-09](#at-09)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-10%22)
+P0　｜　1.5 人日　｜　依存　[AT-09](#at-09)　｜　[Issue #10](https://github.com/kay-1234/AutoTube/issues/10)
 
 **背景**　今伸びている動画を過去のヒットから見分ける。
 
@@ -227,7 +227,7 @@ P0　｜　1.5 人日　｜　依存　[AT-09](#at-09)　｜　[Issueを検索](
 
 ### AT-11　Google Trendsの急上昇語を取り込む
 
-P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-11%22)
+P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issue #11](https://github.com/kay-1234/AutoTube/issues/11)
 
 **背景**　YouTube検索語に含まれない話題を見つけたい。
 
@@ -245,7 +245,7 @@ P0　｜　1 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](ht
 
 ### AT-12　Xの地域トレンドと件数取得を切り替える
 
-P1　｜　1.5 人日　｜　依存　[AT-03](#at-03) · [AT-14](#at-14)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-12%22)
+P1　｜　1.5 人日　｜　依存　[AT-03](#at-03) · [AT-14](#at-14)　｜　[Issue #12](https://github.com/kay-1234/AutoTube/issues/12)
 
 **背景**　SNSの初動を利用しつつ、本文の大量取得による費用増を防ぐ。
 
@@ -263,7 +263,7 @@ P1　｜　1.5 人日　｜　依存　[AT-03](#at-03) · [AT-14](#at-14)　｜�
 
 ### AT-13　トレンド一覧と企画候補の採否を実装する
 
-P0　｜　2 人日　｜　依存　[AT-10](#at-10) · [AT-11](#at-11)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-13%22)
+P0　｜　2 人日　｜　依存　[AT-10](#at-10) · [AT-11](#at-11)　｜　[Issue #13](https://github.com/kay-1234/AutoTube/issues/13)
 
 **背景**　運営者が候補を選んだ理由と鮮度を確認できるようにする。
 
@@ -285,7 +285,7 @@ P0　｜　2 人日　｜　依存　[AT-10](#at-10) · [AT-11](#at-11)　｜　
 
 ### AT-14　有料呼出の予算を予約し実績を精算する
 
-P0　｜　2 人日　｜　依存　[AT-03](#at-03) · [AT-04](#at-04)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-14%22)
+P0　｜　2 人日　｜　依存　[AT-03](#at-03) · [AT-04](#at-04)　｜　[Issue #14](https://github.com/kay-1234/AutoTube/issues/14)
 
 **背景**　並列生成とリトライで上限を超過しないようにする。
 
@@ -303,7 +303,7 @@ P0　｜　2 人日　｜　依存　[AT-03](#at-03) · [AT-04](#at-04)　｜　
 
 ### AT-15　出典付きの企画・台本を構造化して生成する
 
-P0　｜　2 人日　｜　依存　[AT-05](#at-05) · [AT-13](#at-13) · [AT-14](#at-14)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-15%22)
+P0　｜　2 人日　｜　依存　[AT-05](#at-05) · [AT-13](#at-13) · [AT-14](#at-14)　｜　[Issue #15](https://github.com/kay-1234/AutoTube/issues/15)
 
 **背景**　トレンドから視聴者の疑問に答える独自企画を作る。
 
@@ -321,7 +321,7 @@ P0　｜　2 人日　｜　依存　[AT-05](#at-05) · [AT-13](#at-13) · [AT-1
 
 ### AT-16　シーン別の静止画生成と再利用を実装する
 
-P0　｜　1.5 人日　｜　依存　[AT-07](#at-07) · [AT-14](#at-14)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-16%22)
+P0　｜　1.5 人日　｜　依存　[AT-07](#at-07) · [AT-14](#at-14)　｜　[Issue #16](https://github.com/kay-1234/AutoTube/issues/16)
 
 **背景**　全編を再生成せずに不自然な1枚だけ修正したい。
 
@@ -339,7 +339,7 @@ P0　｜　1.5 人日　｜　依存　[AT-07](#at-07) · [AT-14](#at-14)　｜�
 
 ### AT-17　冒頭5秒と全編の動画生成を切り替える
 
-P0　｜　2 人日　｜　依存　[AT-16](#at-16)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-17%22)
+P0　｜　2 人日　｜　依存　[AT-16](#at-16)　｜　[Issue #17](https://github.com/kay-1234/AutoTube/issues/17)
 
 **背景**　映像に使う予算と品質のバランスを比較したい。
 
@@ -357,7 +357,7 @@ P0　｜　2 人日　｜　依存　[AT-16](#at-16)　｜　[Issueを検索](ht
 
 ### AT-18　合成音声の発話位置と日本語字幕を同期する
 
-P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07) · [AT-14](#at-14)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-18%22)
+P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07) · [AT-14](#at-14)　｜　[Issue #18](https://github.com/kay-1234/AutoTube/issues/18)
 
 **背景**　台本の予定尺と実際の読み上げ時間はずれる。
 
@@ -375,7 +375,7 @@ P0　｜　2 人日　｜　依存　[AT-06](#at-06) · [AT-07](#at-07) · [AT-1
 
 ### AT-19　AI素材を編集し品質判定と差し戻しを行う
 
-P0　｜　2 人日　｜　依存　[AT-08](#at-08) · [AT-15](#at-15) · [AT-16](#at-16) · [AT-18](#at-18)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-19%22)
+P0　｜　2 人日　｜　依存　[AT-08](#at-08) · [AT-15](#at-15) · [AT-16](#at-16) · [AT-18](#at-18)　｜　[Issue #19](https://github.com/kay-1234/AutoTube/issues/19)
 
 **背景**　壊れた動画や類似企画を公開前に止める。
 
@@ -397,7 +397,7 @@ P0　｜　2 人日　｜　依存　[AT-08](#at-08) · [AT-15](#at-15) · [AT-1
 
 ### AT-20　管理者ログインと秘密情報の保管を実装する
 
-P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-20%22)
+P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issue #20](https://github.com/kay-1234/AutoTube/issues/20)
 
 **背景**　管理画面から有料処理や投稿を行うため、操作権限を限定する。
 
@@ -415,7 +415,7 @@ P0　｜　2 人日　｜　依存　[AT-03](#at-03)　｜　[Issueを検索](ht
 
 ### AT-21　Google OAuthで投稿先を紐付ける
 
-P0　｜　2 人日　｜　依存　[AT-20](#at-20)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-21%22)
+P0　｜　2 人日　｜　依存　[AT-20](#at-20)　｜　[Issue #21](https://github.com/kay-1234/AutoTube/issues/21)
 
 **背景**　表示名が似たチャンネルへの誤投稿を防ぐ。
 
@@ -433,7 +433,7 @@ P0　｜　2 人日　｜　依存　[AT-20](#at-20)　｜　[Issueを検索](ht
 
 ### AT-22　動画ライブラリと承認画面を作る
 
-P0　｜　2 人日　｜　依存　[AT-19](#at-19) · [AT-20](#at-20)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-22%22)
+P0　｜　2 人日　｜　依存　[AT-19](#at-19) · [AT-20](#at-20)　｜　[Issue #22](https://github.com/kay-1234/AutoTube/issues/22)
 
 **背景**　完成品、根拠、公開条件を同じ画面で確認したい。
 
@@ -451,7 +451,7 @@ P0　｜　2 人日　｜　依存　[AT-19](#at-19) · [AT-20](#at-20)　｜　
 
 ### AT-23　朝昼晩の制作枠を生成し重複を防ぐ
 
-P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-03](#at-03)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-23%22)
+P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-03](#at-03)　｜　[Issue #23](https://github.com/kay-1234/AutoTube/issues/23)
 
 **背景**　実行環境の時差や再起動で公開枠が重複しないようにする。
 
@@ -469,7 +469,7 @@ P0　｜　1.5 人日　｜　依存　[AT-04](#at-04) · [AT-03](#at-03)　｜�
 
 ### AT-24　承認済み版をYouTubeに非公開アップロードする
 
-P0　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-22](#at-22) · [AT-23](#at-23)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-24%22)
+P0　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-22](#at-22) · [AT-23](#at-23)　｜　[Issue #24](https://github.com/kay-1234/AutoTube/issues/24)
 
 **背景**　通信断で同じ動画を二重送信しないようにする。
 
@@ -487,7 +487,7 @@ P0　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-22](#at-22) · [AT-2
 
 ### AT-25　予約公開・取消と公開結果の照合を実装する
 
-P0　｜　2 人日　｜　依存　[AT-24](#at-24)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-25%22)
+P0　｜　2 人日　｜　依存　[AT-24](#at-24)　｜　[Issue #25](https://github.com/kay-1234/AutoTube/issues/25)
 
 **背景**　外部に登録済みの予約も管理画面から追跡したい。
 
@@ -505,7 +505,7 @@ P0　｜　2 人日　｜　依存　[AT-24](#at-24)　｜　[Issueを検索](ht
 
 ### AT-26　本日の運営画面と緊急停止を実装する
 
-P0　｜　2 人日　｜　依存　[AT-23](#at-23) · [AT-25](#at-25)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-26%22)
+P0　｜　2 人日　｜　依存　[AT-23](#at-23) · [AT-25](#at-25)　｜　[Issue #26](https://github.com/kay-1234/AutoTube/issues/26)
 
 **背景**　朝昼晩の進行、障害、残予算をスマホから把握したい。
 
@@ -523,7 +523,7 @@ P0　｜　2 人日　｜　依存　[AT-23](#at-23) · [AT-25](#at-25)　｜　
 
 ### AT-27　1チャンネルの通し試験と運用手順を完成する
 
-P0　｜　2 人日　｜　依存　[AT-02](#at-02) · [AT-17](#at-17) · [AT-19](#at-19) · [AT-26](#at-26)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-27%22)
+P0　｜　2 人日　｜　依存　[AT-02](#at-02) · [AT-17](#at-17) · [AT-19](#at-19) · [AT-26](#at-26)　｜　[Issue #27](https://github.com/kay-1234/AutoTube/issues/27)
 
 **背景**　手動承認付きの初回運用に進めるか判定する。
 
@@ -545,7 +545,7 @@ P0　｜　2 人日　｜　依存　[AT-02](#at-02) · [AT-17](#at-17) · [AT-1
 
 ### AT-28　ジャンル設定の複製と複数チャンネル切替を提供する
 
-P1　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-26](#at-26)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-28%22)
+P1　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-26](#at-26)　｜　[Issue #28](https://github.com/kay-1234/AutoTube/issues/28)
 
 **背景**　別ジャンルの運営をコード変更なしで始めたい。
 
@@ -563,7 +563,7 @@ P1　｜　2 人日　｜　依存　[AT-21](#at-21) · [AT-26](#at-26)　｜　
 
 ### AT-29　R2対応と保存期限・復元を実装する
 
-P1　｜　2 人日　｜　依存　[AT-07](#at-07) · [AT-20](#at-20)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-29%22)
+P1　｜　2 人日　｜　依存　[AT-07](#at-07) · [AT-20](#at-20)　｜　[Issue #29](https://github.com/kay-1234/AutoTube/issues/29)
 
 **背景**　端末やサーバーを交換しても動画と制作履歴を復旧したい。
 
@@ -581,7 +581,7 @@ P1　｜　2 人日　｜　依存　[AT-07](#at-07) · [AT-20](#at-20)　｜　
 
 ### AT-30　配布用Composeと更新・切り戻し手順を用意する
 
-P1　｜　2 人日　｜　依存　[AT-12](#at-12) · [AT-27](#at-27) · [AT-28](#at-28) · [AT-29](#at-29)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-30%22)
+P1　｜　2 人日　｜　依存　[AT-12](#at-12) · [AT-27](#at-27) · [AT-28](#at-28) · [AT-29](#at-29)　｜　[Issue #30](https://github.com/kay-1234/AutoTube/issues/30)
 
 **背景**　別の管理者が新しい環境へ再現可能な手順で導入できるようにする。
 
@@ -599,7 +599,7 @@ P1　｜　2 人日　｜　依存　[AT-12](#at-12) · [AT-27](#at-27) · [AT-2
 
 ### AT-31　チャンネルごとの自動運転と例外保留を実装する
 
-P1　｜　2 人日　｜　依存　[AT-27](#at-27) · [AT-28](#at-28)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-31%22)
+P1　｜　2 人日　｜　依存　[AT-27](#at-27) · [AT-28](#at-28)　｜　[Issue #31](https://github.com/kay-1234/AutoTube/issues/31)
 
 **背景**　承認負荷を下げつつ、許可範囲を外れた動画は保留したい。
 
@@ -621,7 +621,7 @@ P1　｜　2 人日　｜　依存　[AT-27](#at-27) · [AT-28](#at-28)　｜　
 
 ### AT-32　YouTube Analyticsの自チャンネル実績を取り込む
 
-P1　｜　1.5 人日　｜　依存　[AT-25](#at-25)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-32%22)
+P1　｜　1.5 人日　｜　依存　[AT-25](#at-25)　｜　[Issue #32](https://github.com/kay-1234/AutoTube/issues/32)
 
 **背景**　再生開始数だけでは視聴者が見続けたか分からない。
 
@@ -639,7 +639,7 @@ P1　｜　1.5 人日　｜　依存　[AT-25](#at-25)　｜　[Issueを検索](
 
 ### AT-33　企画別に原価と視聴実績を比較する画面を作る
 
-P1　｜　1.5 人日　｜　依存　[AT-14](#at-14) · [AT-32](#at-32)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-33%22)
+P1　｜　1.5 人日　｜　依存　[AT-14](#at-14) · [AT-32](#at-32)　｜　[Issue #33](https://github.com/kay-1234/AutoTube/issues/33)
 
 **背景**　制作費を増やす価値がある企画を運営者が判断したい。
 
@@ -657,7 +657,7 @@ P1　｜　1.5 人日　｜　依存　[AT-14](#at-14) · [AT-32](#at-32)　｜�
 
 ### AT-34　企画の比較実験を記録し設定を戻せるようにする
 
-P1　｜　1 人日　｜　依存　[AT-33](#at-33)　｜　[Issueを検索](https://github.com/kay-1234/AutoTube/issues?q=is%3Aissue+in%3Atitle+%22AT-34%22)
+P1　｜　1 人日　｜　依存　[AT-33](#at-33)　｜　[Issue #34](https://github.com/kay-1234/AutoTube/issues/34)
 
 **背景**　複数要因が同時に変わると改善理由を判断できない。
 
