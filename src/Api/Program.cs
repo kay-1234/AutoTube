@@ -2,12 +2,13 @@ using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequiredConstructorParameters = true);
-var app = builder.Build();
 await using var db = NpgsqlDataSource.Create(Database.Connection);
+var store = new FixtureStore(db,TimeProvider.System);
+builder.Services.AddHostedService(_=>new ViewCleanup(db,store));
+var app = builder.Build();
 await Channels.Map(app, db);
 await using var schema = db.CreateCommand("CREATE TABLE IF NOT EXISTS fixture_state(id text PRIMARY KEY,body text NOT NULL)");
 await schema.ExecuteNonQueryAsync();
-var store = new FixtureStore(db,TimeProvider.System);
 Searches.Map(app,store,new FixedVideos());
 Views.Map(app,store);
 Feeds.Map(app,store);
