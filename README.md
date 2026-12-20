@@ -71,3 +71,5 @@ python3 tools/check.py
 |Issueを実装する|[開発手順](CONTRIBUTING.md) · [Codex向け手順](AGENTS.md)|
 
 サンプルには架空のチャンネルを使用する。実在するアカウントの認証情報や未公開動画を公開リポジトリに入れない。
+
+[模擬配布、更新、切り戻しと公開前確認](docs/release.md)
