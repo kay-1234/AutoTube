@@ -9,7 +9,7 @@ record Grant(Guid Id,string Destination,DateTimeOffset Until,int Revision);
 
 partial class Operations {
     public const string Root="/channels/space-demo";
-    public const string Key="operations:space-demo";
+    public static string Key=>"operations:"+Scope.Id;
     public DateTimeOffset? Virtual {get;set;}
     public Challenge? Pending {get;set;}
     public Grant? Link {get;set;}
@@ -39,7 +39,7 @@ static class Connections {
             return Results.Ok(new {state,until=o.Pending.Until});
         }));
         app.MapPost(root+"/callbacks",async (Callback input,HttpContext ctx)=>{
-            var revision=(await store.Channel("space-demo"))!.Revision;
+            var revision=(await store.Channel(Scope.Id))!.Revision;
             return await Change(o=>{
                 var pending=o.Pending;
                 if (pending==null || pending.Digest!=Digest(ctx,input.State)) return Results.Conflict();
@@ -51,10 +51,10 @@ static class Connections {
         });
         app.MapGet(root+"/connection",async ()=>{
             var o=await store.Read<Operations>(Operations.Key);
-            return Results.Ok(o.Connection(store,(await store.Channel("space-demo"))!.Revision));
+            return Results.Ok(o.Connection(store,(await store.Channel(Scope.Id))!.Revision));
         });
         app.MapPost(root+"/refreshes",async ()=>{
-            var revision=(await store.Channel("space-demo"))!.Revision;
+            var revision=(await store.Channel(Scope.Id))!.Revision;
             return await Change(o=>{
                 if (o.Link==null || o.Link.Revision!=revision) return Results.Conflict();
                 o.Link=o.Link with {Until=o.Now(store).AddHours(1)};

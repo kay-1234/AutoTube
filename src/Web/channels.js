@@ -22,7 +22,15 @@ export class Channels{
         }
         if(action==='stop')await call(path+'/stop',{stopped:!w.stopped});
         if(action==='job')await call(path+'/jobs',{key:crypto.randomUUID()});
-        if(action==='link')await call(path+'/connection',{stopped:w.connected});
+        if(action==='link'){
+          const url=step=>'/channels/space-demo/'+step+'?workspace='+encodeURIComponent(c.id);
+          if(w.connected)await call(url('connection'),undefined,'DELETE');
+          else{
+            const destination='demo-alt';
+            const {state}=await call(url('authorizations'),{destination});
+            await call(url('callbacks'),{state,destination});
+          }
+        }
         await this.open(c.id);
       }
       this.note.set('更新しました');
@@ -31,7 +39,7 @@ export class Channels{
 }
 Component({selector:'channel-settings',template:`
 <h1>チャンネル設定</h1>
-<p>この画面の編集・制作対象を切り替えます。本日の運営は space-demo 専用です。</p>
+<p>この画面の編集・制作対象を切り替えます。運営画面では対象を別途選択します。</p>
 @if(current();as w){
 <label>編集対象<select (change)="open($event.target.value)">
 @for(id of ids();track id){<option [selected]="id===w.config.id">{{id}}</option>}</select></label>

@@ -27,7 +27,7 @@ static class Slots {
             Results.Ok((await store.Read<Operations>(Operations.Key)).Day(date)));
         app.MapPost("/slots",async (SlotDate input)=>{
             if(input.Date.Year is <2000 or >2099) return Results.BadRequest();
-            var c=(await store.Channel("space-demo"))!;
+            var c=(await store.Channel(Scope.Id))!;
             var zone=TimeZoneInfo.FindSystemTimeZoneById(c.Schedule.Zone);
             var times=c.Schedule.Times.Select(t=>input.Date.ToDateTime(TimeOnly.ParseExact(t,"HH:mm",CultureInfo.InvariantCulture)))
                 .Select(t=>new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(t,zone))).ToArray();

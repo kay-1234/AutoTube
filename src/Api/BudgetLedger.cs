@@ -4,7 +4,6 @@ record Entry(Guid Job,int Attempt,int Revision,string Product,int Units,string M
     string RateVersion,decimal UnitPrice,decimal JpyPerUnit,decimal Estimate,string State,decimal? Actual);
 class Ledger {
     public bool Paused {get;set;}
-    public Guid? MockGrant {get;set;}
     public List<Entry> Entries {get;set;}=[];
     public Dictionary<Guid,Draft> Drafts {get;set;}=[];
     public Dictionary<Guid,Motion> Motions {get;set;}=[];

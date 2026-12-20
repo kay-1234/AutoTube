@@ -1,7 +1,14 @@
 import {Component,signal} from '@angular/core';
-import {call} from './library.js';
+import {call as request} from './library.js';
 
 export class Operations {
+  scope=signal('space-demo'); ids=signal([]);
+  async switchTo(id){
+    if(this.busy())return;
+    this.scope.set(id);this.rows.set([]);this.items.set([]);this.info.set(null);this.link.set(null);
+    this.date.set('');this.target.set('');
+    await this.run();
+  }
   date=signal(''); link=signal(null); info=signal(null); rows=signal([]); items=signal([]);
   error=signal(''); busy=signal(false); target=signal('');
   names={planned:'準備中',missed:'見送り',private:'非公開',scheduled:'予約済み',published:'公開済み',
@@ -11,14 +18,17 @@ export class Operations {
   async run(action,s,form){
     if(this.busy())return;
     this.busy.set(true); this.error.set('');
+    const scope=this.scope();
+    const call=(url,...args)=>request(url+(url.includes('?')?'&':'?')+'workspace='+encodeURIComponent(scope),...args);
     const root='/channels/space-demo/';
     const path='/slots/'+s?.id+'/';
     try{
       if(action==='link'){
-        const destination='demo-jp';
+        const destination=scope==='space-demo'?'demo-jp':'demo-alt';
         const {state}=await call(root+'authorizations',{destination});
         await call(root+'callbacks',{state,destination});
       }
+      if(action==='channelStop')await request('/workspaces/'+scope+'/stop',{stopped:!this.info().paused});
       if(action==='make')await call('/slots',{date:this.date()});
       if(action==='stop')await call('/operations/stop',{stopped:!this.info().stopped});
       if(action==='pause')await call(path+'stop',{stopped:!s.stopped});
@@ -40,6 +50,7 @@ export class Operations {
       if(action==='check')await call(path+'reconciliations',{});
     }catch{this.error.set('操作を保留しました。宛先・承認・時刻・品質を確認してください。');}
     try{
+      this.ids.set(await request('/workspaces'));
       const info=await call('/operations');
       if(!this.date())this.date.set(this.jst(info.now).slice(0,10));
       this.info.set(info);
@@ -52,13 +63,16 @@ export class Operations {
 }
 Component({selector:'operation-page',template:`
 <h1 [attr.aria-busy]="busy()">本日の運営</h1>
+<label>運営チャンネル<select [disabled]="busy()" (change)="switchTo($event.target.value)">@for(id of ids();track id){<option [value]="id" [selected]="id===scope()">{{id}}</option>}</select></label>
+<h2>{{info()?.name}} · {{scope()}}</h2>
+<button class="stop" (click)="run('channelStop')">{{info()?.paused?'このチャンネルを再開':'このチャンネルを停止'}}</button>
 <p>日本時間 · 模擬運用　{{link()?.valid?'':'宛先未接続'}}</p>
 @if(link()?.valid){<strong>接続済み · {{link().destination}}</strong>}
 <div><button (click)="run('link')">疑似連携</button>
 <button class="stop" (click)="run('stop')">{{info()?.stopped?'新規処理を再開':'新規処理を停止'}}</button></div>
 <label>対象日<input type="date" [value]="date()" (change)="date.set($event.target.value)"></label>
 <button (click)="run()">表示</button><button (click)="run('make')">3枠を作成</button>
-<label>宛先<select (change)="target.set($event.target.value)"><option value="">すべて</option><option>demo-jp</option><option>demo-alt</option></select></label>
+<label>宛先<select [value]="target()" (change)="target.set($event.target.value)"><option value="">すべて</option><option>demo-jp</option><option>demo-alt</option></select></label>
 <p role="alert">{{error()}}</p>
 @if(info()?.stopped){<p>新規処理を停止中。登録済みの予約は別途取り消してください。</p>}
 @for(s of rows();track s.id){
@@ -70,8 +84,8 @@ Component({selector:'operation-page',template:`
 @if(s.production){<details><summary>制作詳細 · {{production(s)?.state}}</summary>
 {{s.production}}　{{production(s)?.title}}
 @if(production(s)?.state==='failed'){<button (click)="run('retry',s)">再処理</button>}
-@else{<video controls preload="none" [src]="'/productions/'+s.production+'/files/video.mp4'"></video>}</details>}
-@if(s.state==='planned'&&!s.stopped&&!info()?.stopped){
+@else{<video controls preload="none" [src]="'/productions/'+s.production+'/files/video.mp4?workspace='+scope()"></video>}</details>}
+@if(s.state==='planned'&&!s.stopped&&!info()?.stopped&&!info()?.paused){
 <form #f><label>制作を選択<select name="production"><option value="">選択してください</option>
 @for(i of items();track i.id){@if(i.state==='complete'){<option [value]="i.id">{{i.title}} · {{i.id.slice(0,6)}}</option>}}</select></label>
 <label>子ども向け<select name="kids"><option value="">未判定</option><option value="no">いいえ</option><option value="yes">はい</option></select></label>

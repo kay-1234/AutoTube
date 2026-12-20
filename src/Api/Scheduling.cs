@@ -36,7 +36,7 @@ static class Scheduling {
         async Task<IResult> Send(Guid id,ScheduleInput input,bool cancel) {
             if(input.Outcome is not ("ok" or "lost" or "notReached" or "failed")) return Results.BadRequest();
             var item=await Uploads.Item(id,store,db);
-            var channel=(await store.Channel("space-demo"))!;
+            var channel=(await store.Channel(Scope.Id))!;
             return await store.Update<Operations>(Operations.Key,o=>{
                 if(!o.Slots.TryGetValue(id,out var s)) return Results.NotFound();
                 if(s.State is "schedulePending" or "cancelPending") return Results.Json(s,statusCode:202);

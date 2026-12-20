@@ -11,7 +11,7 @@ partial class Operations {
     public Approval? Current(LibraryItem item,FixtureStore store) {
         var last=History.GetValueOrDefault(item.Id)?.LastOrDefault();
         return item.Ready && last?.Data.Action=="approve" && last.Fingerprint==item.Fingerprint &&
-            last.Data.Edition==item.Edition && last.Grant==Link?.Id && Valid(store,1) &&
+            last.Data.Edition==item.Edition && last.Grant==Link?.Id && Valid(store,Scope.Revision) &&
             last.Data.Destination==Link?.Destination && last.Data.At>Now(store) ? last:null;
     }
 }
@@ -20,8 +20,8 @@ static class Library {
     public static async Task<LibraryItem?> Find(NpgsqlDataSource db,Guid id) {
         await using var cmd=db.Sql("""
             SELECT state,coalesce(recipe->'plan'->'story'->>'title','図形サンプル'),evidence::text,quality_revision
-            FROM productions WHERE id=$1 AND channel='space-demo' AND revision=1
-            """,id);
+            FROM productions WHERE id=$1 AND channel=$2
+            """,id,Scope.Id);
         await using var row=await cmd.ExecuteReaderAsync();
         if (!await row.ReadAsync()) return null;
         var edition=await Productions.Current(db,id);
@@ -52,17 +52,17 @@ static class Library {
             var matching=ops.History.Where(x=>x.Value.LastOrDefault()?.Data.Title
                 .Contains(q??"",StringComparison.OrdinalIgnoreCase)==true).Select(x=>x.Key).ToArray();
             await using var cmd=db.Sql("""
-                SELECT id FROM productions WHERE channel='space-demo' AND (id=ANY($3) OR
+                SELECT id FROM productions WHERE channel=$4 AND (id=ANY($3) OR
                   strpos(lower(id::text||coalesce(recipe->'plan'->'story'->>'title','図形サンプル')),lower($1))>0)
                 ORDER BY (recipe IS NOT NULL) DESC,id LIMIT 50 OFFSET $2
-                """,q??"",Math.Max(0,offset??0),matching);
+                """,q??"",Math.Max(0,offset??0),matching,Scope.Id);
             await using var rows=await cmd.ExecuteReaderAsync();
             while(await rows.ReadAsync()) {
                 var item=await Find(db,rows.GetGuid(0));
                 if(item==null) continue;
                 var last=ops.History.GetValueOrDefault(item.Id)?.LastOrDefault();
                 var compatible=last!=null && last.Grant==ops.Link?.Id && last.Data.Destination==ops.Link?.Destination
-                    && last.Data.Edition==item.Edition && last.Fingerprint==item.Fingerprint && ops.Valid(store,1);
+                    && last.Data.Edition==item.Edition && last.Fingerprint==item.Fingerprint && ops.Valid(store,Scope.Revision);
                 result.Add(new {item.Id,title=last?.Data.Title??item.Title,item.Edition,item.State,item.Ready,compatible,
                     approved=ops.Current(item,store)!=null,last});
             }
@@ -73,7 +73,7 @@ static class Library {
         app.MapPost(path,async (Guid id,DecisionInput data)=>{
             var item=await Find(db,id);
             if(item==null) return Results.NotFound();
-            if(data.Edition!=item.Edition || (await store.Channel("space-demo"))?.Revision!=1) return Results.Conflict();
+            if(data.Edition!=item.Edition || (await store.Channel(Scope.Id))?.Revision!=Scope.Revision) return Results.Conflict();
             if(data.Action is not ("approve" or "edit" or "return") || string.IsNullOrWhiteSpace(data.Reason)
                 || string.IsNullOrWhiteSpace(data.Title) || string.IsNullOrWhiteSpace(data.Description))
                 return Results.UnprocessableEntity();
@@ -82,7 +82,7 @@ static class Library {
                 if(data.Action=="approve") {
                     if(!item.Ready || data.Visibility!="private" || data.Kids==null || data.Disclosed!=true ||
                        data.At<=ops.Now(store)) return Results.UnprocessableEntity();
-                    if(!ops.Valid(store,1) || data.Destination!=ops.Link?.Destination ||
+                    if(!ops.Valid(store,Scope.Revision) || data.Destination!=ops.Link?.Destination ||
                         ops.Current(item,store)!=null) return Results.Conflict();
                 }
                 if(!ops.History.TryGetValue(id,out var history)) ops.History[id]=history=[];
