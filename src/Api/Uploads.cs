@@ -59,6 +59,7 @@ static class Uploads {
         });
         app.MapPost("/slots/{id:guid}/reconciliations",(Guid id)=>store.Update<Operations>(Operations.Key,o=>{
             if(!o.Slots.TryGetValue(id,out var s)) return Results.NotFound();
+            s.Observe(o.Now(store));
             if(s.State=="unknown" && s.RemoteId!=null) {
                 s.Video=s.RemoteId;
                 s.State="private";

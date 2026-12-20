@@ -25,6 +25,7 @@ Connections.Map(app,store);
 Library.Map(app,store,db);
 Slots.Map(app,store,db);
 Uploads.Map(app,store,db);
+Scheduling.Map(app,store,db);
 app.MapPost("/stories/validate", (Story story) => {
     var errors = story.Errors().ToArray();
     return errors.Length == 0 ? Results.Ok(errors) : Results.BadRequest(errors);
