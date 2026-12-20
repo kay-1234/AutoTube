@@ -68,7 +68,7 @@ static class Edits {
         await using var cmd=update==null
             ? db.Sql("SELECT evidence::text FROM productions WHERE id=$1 AND state='complete'",id)
             : db.Sql("""
-                UPDATE productions SET evidence=$2::jsonb
+                UPDATE productions SET quality_revision=quality_revision+1,evidence=$2::jsonb
                 WHERE id=$1 AND recipe IS NOT NULL AND state='complete' RETURNING evidence::text
                 """,id,JsonSerializer.Serialize(update,Web));
         if (await cmd.ExecuteScalarAsync() is not string json) return Results.NotFound();

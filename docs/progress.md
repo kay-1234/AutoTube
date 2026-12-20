@@ -110,3 +110,10 @@ autotube-resume により #57 d35b6e1 と origin 一致、CI 成功、未保存�
 
 基点 feat/at-20（先行 PR #58）、作業先 feat/at-21。oauth.py は404から成功。アクセス制御→設定版→操作行ロックを確認。セッション紐付け、5分期限、使い回し拒否、別ID、更新と解除・再認可を検証。実トークンなし。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/oauth.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-22。
+
+PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動、再起動時に更新されるローカルキー、ログイン、サンプル生成、終了の順に統一。キー原文は非掲載。
+
+### AT-22　ライブラリと手動承認を素材版・認可・公開条件に固定
+
+基点 feat/at-21（先行 PR #59）、作業先 feat/at-22。library.py の404と画面未検出から成功。版・品質・ハッシュ、未判定、重複、編集失効、差し戻しを確認。PCと360pxでlibrary_ui.py、ログイン→生成→再生・字幕、API再起動時のキー更新も検査。画像 docs/screens/library-{1280,360}.png。PR #59 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/library.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-23。

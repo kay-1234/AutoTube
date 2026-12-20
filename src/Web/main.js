@@ -1,3 +1,4 @@
+import {Library} from './library.js';
 import {localFetch as fetch,session} from "./session.js";
 import {Board} from './board.js';
 import '@angular/compiler';
@@ -12,7 +13,7 @@ async function request(path, options) {
 
 class Studio {
   async logout(){await fetch("/sessions",{method:"DELETE"}); location.reload();}
-  board=signal(false);
+  board=signal(false); library=signal(false);
   stages = ['設定の確認','台本の検証','動画の書き出し','プレビュー'];
   stage = signal(0);
   state = signal('idle');
@@ -61,9 +62,9 @@ class Studio {
   }
 }
 
-Component({selector:'studio-page', imports:[Board], template:`
-<header><strong>◐　AutoTube</strong><button style="width:auto;padding:9px 16px" (click)="board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button><button style="width:auto;padding:8px;font-size:12px" (click)="logout()">終了</button></header>
-@if(board()){<topic-board></topic-board>} @else {<main>
+Component({selector:'studio-page', imports:[Board,Library], template:`
+<header><strong>◐　AutoTube</strong><button style="width:auto;padding:8px" (click)="board.set(false);library.set(!library())">{{library()?"制作へ":"ライブラリ"}}</button><button style="width:auto;padding:9px 16px" (click)="library.set(false);board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button><button style="width:auto;padding:8px;font-size:12px" (click)="logout()">終了</button></header>
+@if(library()){<video-library></video-library>} @else if(board()){<topic-board></topic-board>} @else {<main>
 <section>
   <label>SPACE DEMO　 /　 01</label>
   <h1>月を描く30秒の<br>図形テスト</h1>
@@ -99,7 +100,7 @@ Component({selector:'studio-page', imports:[Board], template:`
 </main>}`, styles:[`
 :host{display:block;color:#142346;font:16px system-ui;max-width:1020px;margin:auto;padding:0 5%}
 header,dl div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7dfe9;padding:14px 0}
-header{height:46px}strong{font-size:21px}small{display:block;color:#516384;font-size:12px;overflow-wrap:anywhere}
+header{min-height:46px;flex-wrap:wrap;gap:4px}strong{font-size:21px}small{display:block;color:#516384;font-size:12px;overflow-wrap:anywhere}
 main{display:flex;align-items:center;justify-content:space-evenly;gap:36px;padding:6vh 0;flex-wrap:wrap}
 section{width:min(390px,100%)}label,b{font:600 12px monospace;letter-spacing:2px;color:#246158}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.3;margin:15px 0}
