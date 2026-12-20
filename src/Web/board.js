@@ -1,6 +1,32 @@
+import {count,change,localTime} from './format.js';
 import {Component,signal} from '@angular/core';
 const path='/channels/space-demo/topics';
 export class Board {
+  time=localTime;
+  count=count;
+  change=change;
+  loading=signal(false);
+  sources={rss:'Google Trends',youtube:'YouTube',manual:'手入力','x-count':'X 件数','x-region':'X 地域'};
+  async collect(){
+    if(this.loading())return;
+    this.loading.set(true);
+    try{
+      const send=async(url,data)=>{
+        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+        if(!r.ok)throw new Error();
+        return r.json();
+      };
+      const search=await send('/channels/space-demo/searches',{region:'JP',term:'月',since:'2026-01-01T00:00:00Z',until:'2026-02-01T00:00:00Z'});
+      const url='/videos/moon/observations';
+      for(const [minutes,viewCount] of [[63,120000],[0,150000]]){
+        const observedAt=new Date(Date.parse(search.observedAt)-minutes*60000).toISOString();
+        await send(url,{observedAt,viewCount,hidden:false});
+      }
+      await send('/feeds/JP',{xml:'<rss><channel><item><title>月</title><link>https://example.invalid/moon</link></item></channel></rss>'});
+      await this.refresh();
+    } catch {this.error.set('サンプルを取得できません。検索枠と接続を確認してください。');}
+    finally {this.loading.set(false);}
+  }
   items=signal([]);
   error=signal('');
   labels={accept:'採用済み',hold:'保留済み'};
@@ -19,16 +45,18 @@ export class Board {
 }
 Component({selector:'topic-board',template:`
 <h1>トレンドと企画</h1>
-<p>宇宙図鑑　/　直近24時間　·　投稿なし</p>
+<p>宇宙図鑑　/　直近24時間　·　日本時間</p>
+<button (click)="collect()" [disabled]="loading()">収集サンプルを表示</button><br>
 <input #name aria-label="企画名" placeholder="企画名" maxlength="120">
 <button (click)="refresh({term:name.value})">追加</button>
 <p role="alert">{{error()}}</p>
 @for(t of items();track t.id){
   <article>
-    <small>{{t.source}}　/　{{t.genre}}</small><h2>{{t.term}}</h2>
-    <p>{{t.reference}}　·　{{t.at}}</p>
+    <small>{{sources[t.source]}}　/　{{time(t.growth?.observation?.observedAt ?? t.at)}}</small><h2>{{t.term}}</h2>
+    <p>出典　{{t.reference}}</p>
     @if(t.source==='youtube'){
-      <p>{{t.routes.join(' / ')}}　累計 {{t.views ?? '未観測'}}　増分 {{t.growth?.delta ?? '未観測'}}</p>
+      <p>{{t.routes.includes('date')?'新着':''}}{{t.routes.length>1?' / ':''}}{{t.routes.includes('viewCount')?'人気':''}}</p>
+      <p>累計 {{count(t.views)}}</p><strong>{{change(t.growth)}}</strong>
     }
     @if(t.last){<strong>{{labels[t.last.action]}}</strong>　{{t.last.reason}}}
     <div><input #why aria-label="理由" placeholder="判断の理由" maxlength="300">

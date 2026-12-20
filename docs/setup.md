@@ -101,3 +101,5 @@ POST /feeds/JP に xml フィールドで国別の固定 RSS 2.0 を投入。GET
 模擬台帳 GET/POST /channels/{id}/reservations。job（UUID）、revision、units、product（fixture）、attempt（初回0）で予約。PUT /channels/{id}/reservations/{job}?attempt=0 の actual に実績円または不明時null。月は予約時の日本時間、固定円単価で換算係数1。外部決済なし。
 
 POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱う。regional と counts を独立指定。mockKey は真偽値で本物の鍵を渡さない。simulate429 時は60秒待機。月枠不足は state=budget。
+
+「企画候補」→「収集サンプルを表示」で新着・人気の検索、12万→15万の2点観測、固定RSSを投入する。space-demo と JP のテストデータが更新される。時刻は日本時間。

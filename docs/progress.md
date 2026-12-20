@@ -56,3 +56,8 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 fix/preview-selector（PR #50）。Refs #10。PGHOST=127.0.0.1 dotnet run --project tests/Retention を隔離スキーマで実行。未参照の残存失敗から、固定時計で30日境界・期限超過・同時更新・再実行・他領域保持が成功。views.py、topics.py 成功。1時間の実時間経過は未確認。
 主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は 出典別表示の検証と日本時間表記。
+
+### 2026-12-20 AT-13 収集結果を日本時間と実測増分で表示 （fix/source-preview）
+
+基点 fix/observation-retention（PR #51）。Refs #13。収集ボタン未検出から tests/board.py 成功。新規一時DBで検索・観測・RSSと画面を接続。npm run build と node --test でJST、初回・未観測・訂正、63分で＋30,000回を検証。docs/screens/board-1280.png と board-360.png 更新。修正前 #47 af2f58b は preview.py 失敗。修正 0e808ee 以降の CI は別途確認。
+主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-15 出典付き台本、CI照合。
