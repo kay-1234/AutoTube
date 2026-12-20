@@ -3,6 +3,7 @@
 開発版は外部キー不要のfixture専用です。実投稿は行いません。
 
 `docker compose up --build -d --wait` で起動し http://127.0.0.1:8080 と /health/ready を確認します。`docker compose down` で停止します。
+起動後「サンプル生成」を押すと30秒の動画を再生し、SRTを取得できます。[PC表示](docs/screens/preview-1280.png) · [360px表示](docs/screens/preview-360.png)
 
 **現在は設計・バックログ段階。** このリポジトリには設計書、画面案、入力例、検査ツールがある。アプリの起動、AIへの接続、YouTubeへの投稿は今後実装する。
 

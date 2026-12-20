@@ -38,7 +38,7 @@ public class Produce(NpgsqlDataSource db) {
     [AutomaticRetry(Attempts=0)]
     public async Task Execute(Guid id, Guid run) {
         await using var start = db.Sql("""
-            UPDATE productions SET state='running', attempts=attempts+1, lease=now()+interval '2 minutes'
+            UPDATE productions SET state='running', attempts=attempts+1, lease=now()+interval '5 minutes'
             WHERE id=$1 AND run=$2 AND state='sent' RETURNING stage
             """,id,run);
         if (await start.ExecuteScalarAsync() is not int stage) return;
@@ -47,7 +47,7 @@ public class Produce(NpgsqlDataSource db) {
             await using var finish = db.Sql("""
                 WITH done AS (
                     UPDATE productions SET stage=stage+1,
-                      state=CASE WHEN stage=1 THEN 'complete' ELSE 'queued' END, lease=NULL
+                      state=CASE WHEN stage=2 THEN 'complete' ELSE 'queued' END, lease=NULL
                     WHERE id=$1 AND run=$2 RETURNING id,stage-1 AS previous,run)
                 INSERT INTO steps SELECT id,previous,run,now() FROM done
                 """,id,run);
@@ -61,6 +61,24 @@ public class Produce(NpgsqlDataSource db) {
     }
 
     static async Task Perform(int stage, Guid id) {
+        if (stage == 2) {
+            await Fixture.Store.Save(Fixture.Edition(id), async dir => {
+                var story = Story.Load();
+                if (story.Errors().Any()) throw new InvalidDataException();
+                await File.WriteAllTextAsync(Path.Combine(dir,"story.json"),
+                    System.Text.Json.JsonSerializer.Serialize(story,System.Text.Json.JsonSerializerOptions.Web));
+                var script = Path.GetFullPath(File.Exists("render.py") ? "render.py" : "src/Worker/render.py");
+                var info = new System.Diagnostics.ProcessStartInfo("python3") {
+                    WorkingDirectory=dir, ArgumentList={script}, UseShellExecute=false
+                };
+                using var process = System.Diagnostics.Process.Start(info)!;
+                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+                try { await process.WaitForExitAsync(timeout.Token); }
+                catch (OperationCanceledException) { process.Kill(true); throw; }
+                if (process.ExitCode != 0) throw new InvalidDataException();
+            });
+            return;
+        }
         if (stage == 1) {
             if (Story.Load().Errors().Any()) throw new InvalidDataException();
             return;
