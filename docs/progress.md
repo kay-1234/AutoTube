@@ -70,3 +70,10 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 fix/source-preview（先行 PR #52）、作業先 feat/at-15。drafts.py の404から成功。Topics.Candidates → Ledger → Story.Errors を調査し、採用済み月の固定応答・修復上限・不正JSON・指示・未根拠の遮断と重複防止を確認。レビュー待ちまで。OpenAI実接続は対象外。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/drafts.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-16。
+
+修正前 #49 (60e0cfc) も preview.py 失敗。修正後 #50 と #51 は同じ試験を通過。
+
+### AT-16　静止画を入力単位で再利用し破損を拒否
+
+基点 feat/at-15（先行 PR #53）、作業先 feat/at-16。images.py の枚数失敗から成功。render.py→stills.prepare→素材保管を調査し、入力・比率・版・モデル・原価・利用条件とハッシュを記録。1枚変更で5枚再利用、破損時に旧版保持。sh tests/render.sh 成功。Runway実接続なし。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/images.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-17。
