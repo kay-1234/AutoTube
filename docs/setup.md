@@ -11,20 +11,17 @@ python3 --version
 python3 tools/check.py
 ```
 
-検査対象はサンプルの時刻・尺・投稿禁止設定、依存関係、文書リンクと図のXML。現在はアプリ本体とCompose定義は含まれない。API契約・課金登録は実接続を検証する段階まで不要。
+検査対象はサンプルの時刻・尺・投稿禁止設定、依存関係、文書リンクと図のXML。API契約・課金登録は実接続を検証する段階まで不要。
 
-## AT-01で用意する開発環境
+## 開発環境
 
-1. Git、Docker EngineとCompose v2を用意する。ホストにSDKがなくてもビルドできるようコンテナ内にSDKを固定する。候補は.NET 10、Angularと互換のあるNode.js、PostgreSQL、FFmpeg、日本語フォント。正確なバージョンと配布条件をAT-01で確認し固定する。
-2. 将来の構成はsrc/Web、src/Api、src/Worker、src/Core、src/Adapters、tests、infra。APIとWorkerはDBを共有する。Webは同一オリジンでAPIに転送し、DBとジョブ管理画面を外部へ公開しない。
-3. 下記はAT-01の完了時に通す予定の手順。実装後はREADMEに転記し、別の環境で再確認する。開発DBの値は初回セットアップでローカル生成し、配布物に入れない。
+Docker Engine と Compose v2.24 以上で実行する。初回のみ依存取得に通信が必要。SDK 10.0.102、Node 22.22.0、Angular 20.3.15、PostgreSQL 17.7 を使用。Web は API に同梱し 127.0.0.1:8080 のみ公開。DB パスワードは初回に専用ボリュームに自動生成する。
 
 ```sh
-cp .env.example .env
 docker compose config --quiet
-docker compose up --build -d
-docker compose ps
-curl --fail http://localhost:8080/health/ready
+docker compose up --build -d --wait
+curl -f http://127.0.0.1:8080/health/ready
+sh tests/ready.sh  # 開発DBを一時停止し 200 → 503 → 200 を確認
 docker compose down
 ```
 

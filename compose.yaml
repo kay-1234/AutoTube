@@ -1,0 +1,34 @@
+services:
+  init:
+    image: postgres:17.7-bookworm
+    entrypoint: [sh, -ec, 'umask 077; test -s /keys/db || head -c32 /dev/urandom | base64 > /keys/db; chown postgres /keys/db']
+    volumes: [keys:/keys]
+  db:
+    image: postgres:17.7-bookworm
+    depends_on:
+      init: {condition: service_completed_successfully}
+    environment:
+      POSTGRES_PASSWORD_FILE: /keys/db
+    volumes: [keys:/keys:ro, database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, localhost, -U, postgres]
+      interval: 2s
+      retries: 30
+  api:
+    build: {context: ., target: api}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [keys:/keys:ro]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://localhost:8080/health/ready]
+      interval: 3s
+      retries: 20
+  worker:
+    build: {context: ., target: worker}
+    volumes: [keys:/keys:ro]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  keys:
+  database:
