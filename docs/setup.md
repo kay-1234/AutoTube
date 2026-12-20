@@ -1,0 +1,78 @@
+# 環境構築と運用計画
+
+[README](../README.md) · [実装順](backlog.md) · [設計](design.md)
+
+## 現時点で実行できること
+
+GitとPython 3.10以上を用意し、リポジトリ直下で次を実行する。外部サービスとの通信は発生しない。Windowsではpython3の代わりにpy -3を使える。
+
+```sh
+python3 --version
+python3 tools/check.py
+```
+
+検査対象はサンプルの時刻・尺・投稿禁止設定、依存関係、文書リンクと図のXML。現在はアプリ本体とCompose定義は含まれない。API契約・課金登録は実接続を検証する段階まで不要。
+
+## AT-01で用意する開発環境
+
+1. Git、Docker EngineとCompose v2を用意する。ホストにSDKがなくてもビルドできるようコンテナ内にSDKを固定する。候補は.NET 10、Angularと互換のあるNode.js、PostgreSQL、FFmpeg、日本語フォント。正確なバージョンと配布条件をAT-01で確認し固定する。
+2. 将来の構成はsrc/Web、src/Api、src/Worker、src/Core、src/Adapters、tests、infra。APIとWorkerはDBを共有する。Webは同一オリジンでAPIに転送し、DBとジョブ管理画面を外部へ公開しない。
+3. 下記はAT-01の完了時に通す予定の手順。実装後はREADMEに転記し、別の環境で再確認する。開発DBの値は初回セットアップでローカル生成し、配布物に入れない。
+
+```sh
+cp .env.example .env
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+curl --fail http://localhost:8080/health/ready
+docker compose down
+```
+
+起動時はDBの準備を待ち、マイグレーションを単一プロセスで実行する。停止時はボリュームを保持する。AT-08で http://localhost:8080 の「サンプル生成」から30秒のテスト動画を取得できることを追加確認する。
+
+## 実接続に切り替える順番
+
+|段階|準備と確認|有効化の条件|
+|---|---|---|
+|開発|固定応答、固定時計、ローカル保存に設定。外部送信を遮断|秘密情報なしで結合試験が通る|
+|トレンド|YouTube Data APIの検索用キーに制限を設定。地域別のGoogle Trends RSSを設定。Xは任意|取得予算、規約、利用上限、取得時刻と保持期限が確認できる|
+|AI制作|OpenAIとRunwayの開発用キーを秘密管理に登録。台本、画像、音声、動画を順に1件ずつ検証|単価を更新し、原価台帳と利用明細を突合。再生成上限を設定|
+|投稿接続|Google CloudでData API、OAuth同意画面、WebクライアントとリダイレクトURIを設定。必要時のみAnalyticsの読取権限を追加|テスト用チャンネルのIDを照合し、解除・再認可を確認|
+|予約試験|所有者の許可を得たテスト動画1本で非公開送信、未来日時の予約と取消を順番に検証|YouTube Studioと状態が一致。公開範囲・審査要否・トークン寿命を実環境で確認|
+|本番|HTTPS、アクセス制限、監視、バックアップを設定し、対象チャンネルのみ手動承認で開始|外部予約の確認・取消と復元試験に合格。自動運転はAT-31で別に評価|
+
+OAuthはオフラインアクセスを要求し、認可後のトークンはアプリの暗号鍵と別管理する。外部向けテスト状態では短期失効に注意する。初期例では秘密値を入れる欄そのものを設けない。実装時は認証先とAPIキーの参照名だけを設定に載せる。Googleアカウントの権限やAPIプロジェクトの状態によって実行可能な操作を本番前に確認する。
+
+## 月次予算の例
+
+30日 × 3枠、1本30秒、静止画6枚と冒頭動画5秒、音声150文字、画像と動画は再生成30%増、1ドル150円という仮定。金額は計画用の入力例で、契約時に再見積もりする。
+
+|費目|仮定|月額の目安|
+|---|---|---:|
+|台本・検索|1本あたり入力2万、出力3千トークン、検索2回|655円|
+|画像|540枚 × 1.3 × 0.05ドル|5,265円|
+|動画|450秒 × 1.3 × 0.05ドル|4,388円|
+|音声|1本0.03ドル|405円|
+|X地域トレンド|360回 × 0.01ドル|540円|
+|ホスト|月12ドルを仮置き|1,800円|
+|合計|項目ごとに四捨五入|13,053円|
+
+税、追加ストレージ、配信・通信費、音楽の権利料、開発工数、Xの本文取得は含まない。小型ホストでの同時処理数は負荷試験で決める。共有費は別台帳にし、チャンネルごとの変動費上限とプロジェクト全体の予算を二重計上しない。
+
+## 障害対応
+
+|検知|止める範囲|復帰の判断|
+|---|---|---|
+|予算不足・不明な請求|該当する有料処理|プロバイダーで費用を確認し予約額を精算|
+|認可失効|対象チャンネルの投稿・読取|再認可で宛先IDを再照合。登録済み外部予約を確認|
+|送信結果不明|該当枠の再送|既存セッション、動画ID、Studioを確認。確認できない間は保留|
+|時刻超過|該当枠の公開|新しい日時で承認し直す|
+|障害時の全停止|新規ジョブと実行中の次の外部操作|外部予約の残件を別に確認。必要な予約のみ取り消す|
+|更新後の不整合|書き込みと外部送信|DBと素材を同じ復元点に戻し、外部状態と照合して再開|
+
+## 実装時に確認する一次資料
+
+- [YouTube 検索](https://developers.google.com/youtube/data/v3/docs/search/list) · [割り当て](https://developers.google.com/youtube/data/determine_quota_cost) · [動画の公開設定](https://developers.google.com/youtube/data/v3/docs/videos) · [Analytics](https://developers.google.com/youtube/analytics/metrics)
+- [認可](https://developers.google.com/youtube/data/guides/authentication) · [OAuthの期限](https://developers.google.com/identity/protocols/oauth2) · [開発者ポリシー](https://developers.google.com/youtube/terms/developer-policies) · [指標の扱い](https://developers.google.com/youtube/terms/developer-policies-guide)
+- [収益化](https://support.google.com/youtube/answer/1311392?hl=ja) · [合成メディア開示](https://support.google.com/youtube/answer/14328491?hl=ja) · [Google Trends](https://support.google.com/trends/answer/3076011?hl=ja)
+- [OpenAI](https://developers.openai.com/api/docs/pricing) · [Runway](https://docs.dev.runwayml.com/guides/pricing/) · [X](https://docs.x.com/x-api/getting-started/pricing) · [Lightsail](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html) · [R2](https://developers.cloudflare.com/r2/pricing/)

@@ -1,0 +1,16 @@
+{
+  "channelId": "space-demo",
+  "revision": 1,
+  "title": "月を描く30秒の図形テスト",
+  "description": "字幕と図形の表示を確認するための架空の制作データ。投稿対象外。",
+  "duration": 30,
+  "fixture": true,
+  "scenes": [
+    {"start": 0, "end": 5, "asset": "circle", "caption": "夜空に円をひとつ", "narration": "夜空に、白い円をひとつ描きます。"},
+    {"start": 5, "end": 10, "asset": "mask", "caption": "もうひとつ重ねる", "narration": "少しずらして、紺色の円を重ねます。"},
+    {"start": 10, "end": 15, "asset": "crescent", "caption": "三日月の形に", "narration": "残った白い部分が、三日月の形に見えます。"},
+    {"start": 15, "end": 20, "asset": "star", "caption": "隣に小さな星", "narration": "月の隣に小さな星をひとつ。"},
+    {"start": 20, "end": 25, "asset": "stars", "caption": "夜空に星を散らす", "narration": "少しずつ、星を散らしていきます。"},
+    {"start": 25, "end": 30, "asset": "sky", "caption": "夜空のできあがり", "narration": "丸と点で、小さな夜空ができました。"}
+  ]
+}

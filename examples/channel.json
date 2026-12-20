@@ -1,0 +1,14 @@
+{
+  "id": "space-demo",
+  "revision": 1,
+  "name": "30秒の宇宙図鑑",
+  "genre": "science.space",
+  "locale": "ja-JP",
+  "keywords": ["月", "天体観測"],
+  "exclude": ["未確認速報"],
+  "sources": {"youtube": false, "trends": false, "x": false},
+  "schedule": {"zone": "Asia/Tokyo", "times": ["07:00", "12:00", "20:00"], "leadMinutes": 150},
+  "content": {"seconds": 30, "generatedSeconds": 5, "voice": "demo", "captions": "ja"},
+  "budget": {"currency": "JPY", "monthlyLimit": 15000, "maxRetries": 2},
+  "publishing": {"mode": "manual", "dryRun": true, "targetChannelId": null, "credentialRef": null}
+}

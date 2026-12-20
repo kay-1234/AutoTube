@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="610" viewBox="0 0 1120 610" role="img" aria-labelledby="t d">
+<title id="t">AutoTube 運営画面案</title><desc id="d">投稿枠一覧から承認待ちの動画を選び、プレビュー、宛先、原価、公開条件を確認する。</desc>
+<defs>
+ <style>text{font-family:"Noto Sans JP","Yu Gothic",sans-serif;fill:#17324a;font-size:16px}.big{font-size:25px;font-weight:bold}.strong{font-weight:bold;font-size:18px}.minor{font-size:14px;fill:#536a7c}.white{fill:white}.teal{fill:#006d62}.amber{fill:#924410}.rule{stroke:#dbe4eb}</style>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102341"/><stop offset="1" stop-color="#345887"/></linearGradient>
+</defs>
+<rect width="1120" height="610" rx="18" fill="#eef3f6"/>
+<path d="M18 0 H1102 Q1120 0 1120 18 V72 H0 V18 Q0 0 18 0" fill="#10283d"/>
+<path d="M30 22L54 36L30 50Z" fill="#57ddbe"/><text x="66" y="44" class="big white">AutoTube</text>
+<text x="258" y="42" class="white">本日の運営</text><path d="M252 68H344" stroke="#57ddbe" stroke-width="4"/>
+<text x="390" y="42" class="white">トレンド　　制作一覧　　実績　　設定</text>
+<text x="1084" y="42" text-anchor="end" class="white">30秒の宇宙図鑑　⌄</text>
+<text x="32" y="122" class="big">今日の投稿枠</text><text x="224" y="120" class="minor">日本時間　／　サンプル表示</text>
+<text x="716" y="119" text-anchor="end">今月の利用額　¥8,280 / ¥15,000</text>
+<rect x="738" y="105" width="142" height="12" rx="6" fill="#d0dce6"/><rect x="738" y="105" width="78" height="12" rx="6" fill="#087f73"/>
+<rect x="916" y="90" width="176" height="44" rx="9" stroke="#b13f43" fill="#fff"/><text x="1004" y="118" text-anchor="middle" style="fill:#9c2e35">新規処理を停止</text>
+<rect x="28" y="158" width="374" height="416" rx="14" fill="white"/>
+<text x="50" y="195" class="strong">投稿予定</text><text x="376" y="194" text-anchor="end" class="minor">3 枠</text>
+<path d="M48 213H382" class="rule"/>
+<text x="52" y="249" class="strong">07:00</text><text x="374" y="249" text-anchor="end" class="teal">予約済み</text>
+<text x="52" y="282">朝の空にも月が見える理由</text>
+<rect x="40" y="312" width="350" height="102" rx="9" fill="#e8f6f2" stroke="#087f73" stroke-width="2"/>
+<text x="52" y="347" class="strong">12:00</text><text x="374" y="347" text-anchor="end" class="amber">承認待ち</text>
+<text x="52" y="382" class="strong">月の形が変わるのはなぜ？</text>
+<text x="52" y="462" class="strong">20:00</text><text x="374" y="462" text-anchor="end" class="minor">企画候補</text>
+<text x="52" y="496">星の色はどう決まる？</text>
+<path d="M48 525H382" class="rule"/><text x="52" y="555" class="minor">次の制作開始　17:30</text>
+<rect x="420" y="158" width="672" height="416" rx="14" fill="white"/>
+<rect x="442" y="182" width="207" height="368" rx="12" fill="url(#sky)"/>
+<g fill="#e9f6ff"><circle cx="490" cy="223" r="2"/><circle cx="592" cy="270" r="2"/><circle cx="528" cy="245" r="1.5"/><circle cx="603" cy="214" r="1.5"/><circle cx="483" cy="389" r="2"/><circle cx="540" cy="334" r="49" fill="#fff3cf"/><circle cx="561" cy="320" r="47" fill="#1f3a60"/></g>
+<text x="545" y="458" class="strong white" text-anchor="middle">月の形が変わる</text><text x="545" y="485" class="strong white" text-anchor="middle">のはなぜ？</text>
+<path d="M460 516H631" stroke="#869bba" stroke-width="3"/><path d="M460 516H503" stroke="white" stroke-width="3"/>
+<text x="676" y="203" class="strong">公開前の確認</text><text x="1064" y="203" text-anchor="end" class="minor">第2版　·　00:30</text>
+<text x="676" y="246" class="minor">投稿先</text><text x="790" y="246">30秒の宇宙図鑑 / demo-01</text>
+<text x="676" y="284" class="minor">公開設定</text><text x="790" y="284">本日 12:00 JST に公開</text>
+<text x="676" y="322" class="minor">制作費</text><text x="790" y="322">¥138　·　生成動画 5秒</text>
+<path d="M676 344H1064" class="rule"/>
+<text x="676" y="378" class="teal">✓　字幕・音量・尺を確認済み</text>
+<text x="676" y="410" class="teal">✓　出典 2件・素材の利用条件を確認済み</text>
+<text x="676" y="442" class="teal">✓　合成表示・子ども向け区分を設定済み</text>
+<rect x="676" y="486" width="144" height="50" rx="9" fill="#eef3f6"/><text x="748" y="517" text-anchor="middle">差し戻す</text>
+<rect x="836" y="486" width="228" height="50" rx="9" fill="#006d62"/><text x="950" y="517" text-anchor="middle" class="white">この版を承認して予約</text>
+</svg>
