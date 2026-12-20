@@ -19,6 +19,7 @@ jobs:
       - run: python3 tools/check_ecc.py
       - run: python3 tests/search.py
       - run: python3 tests/views.py
+      - run: python3 tests/rss.py
       - run: python3 tests/story.py
       - run: python3 tests/jobs.py docker compose restart worker
       - run: python3 -m pip install playwright==1.51.0
