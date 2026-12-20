@@ -1,0 +1,19 @@
+name: fixture
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 dir --redact=100 /repo
+      - run: python3 tools/check.py
+      - run: docker compose up --build -d --wait
+      - run: sh tests/ready.sh
+      - run: docker run --rm --network host -v "$PWD/tests:/tests" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /tests/Smoke
+      - if: always()
+        run: docker compose down
