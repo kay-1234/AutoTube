@@ -61,7 +61,11 @@ public class Produce(NpgsqlDataSource db) {
     }
 
     static async Task Perform(int stage, Guid id) {
-        var file = stage == 0 ? "examples/channel.json" : "examples/story.json";
+        if (stage == 1) {
+            if (Story.Load().Errors().Any()) throw new InvalidDataException();
+            return;
+        }
+        var file = "examples/channel.json";
         using var input = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(file));
         if (input.RootElement.GetProperty("revision").GetInt32() != 1)
             throw new InvalidDataException();
