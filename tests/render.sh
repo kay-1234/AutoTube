@@ -28,6 +28,8 @@ for scene in json.load(open("story.json"))["scenes"]:
     box=Image.open("frame.png").crop((0,1340,1080,1920)).convert("L").point(lambda x:255 if x>200 else 0).getbbox()
     assert box and box[0]>80 and box[2]<1000 and box[1]>0 and box[3]<400
 PY
+grep -q "00:00:00,250" video.srt
+grep -q "0:00:00.25" video.ass
 sha256sum *.png mix.wav > hashes
 sed -i 's/夜空に円をひとつ/字幕を変更/' story.json
 python3 "$root/src/Worker/render.py" --captions-only

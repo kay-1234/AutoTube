@@ -84,3 +84,8 @@ PR #52 の追補 CI 成功。#47〜49 の失敗とは区別する。
 
 基点 feat/at-16（先行 PR #54）、作業先 feat/at-17。motion.py の404から成功。0/5/30秒、同時投入とタイムアウト後の同一ID、代替確認待ちを検証。レビューで不明分の予算維持と取得期限判定を確認。実プロバイダーへの送信なし。描画接続はAT-19。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/motion.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-18。
+
+### AT-18　模擬発話の開始時刻で日本語字幕を同期
+
+基点 feat/at-17（先行 PR #55）、作業先 feat/at-18。speech.py のイベント数失敗から成功。波形と6発話の開始差200ms以内、辞書と超過時の短縮候補・既存音声保持を確認。sh tests/render.sh でASSとSRTの初回250ms、画像再利用と尺を確認。PR #53 CI成功。自然音声は対象外。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/speech.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-19。

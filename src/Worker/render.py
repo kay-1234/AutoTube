@@ -1,6 +1,7 @@
 """Render only the validated, local fixture. Run in the production directory."""
 import json
 from stills import prepare
+from speech import synthesize
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +20,11 @@ if "--captions-only" not in sys.argv:
         f"file frame{i}.png\nduration {s['end']-s['start']}\n" for i,s in enumerate(scenes))
         + f"file frame{len(scenes)-1}.png\n")
     prepare(story,Path.cwd())
-    ff("-f","lavfi","-i","sine=f=440:r=48000","-f","lavfi","-i","sine=f=220:r=48000",
+    timing=synthesize(story,Path("voice.wav"),story.get("dictionary",{"夜空":"よぞら"}))
+    Path("timing.json").write_text(json.dumps(timing,ensure_ascii=False))
+    if timing["state"]!="ok":
+        sys.exit(2)
+    ff("-i","voice.wav","-f","lavfi","-i","sine=f=220:r=48000",
        "-filter_complex","[1:a]volume=0.15[bg];[0:a][bg]amix=inputs=2:normalize=0",
        "-t",str(story["duration"]),"mix.wav")
 
@@ -37,12 +42,15 @@ Style: Default,Noto Sans CJK JP,70,&H00FFFFFF,&H00FFFFFF,&H00101930,&H00000000,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 srt = ""
-for i, scene in enumerate(scenes,1):
-    a,b = scene["start"], min(scene["end"],int(duration))
-    caption = scene["caption"]
-    lines = r"\N".join(caption[n:n+12] for n in range(0,len(caption),12))
-    ass += f"Dialogue: 0,0:00:{a:02}.00,0:00:{b:02}.00,Default,,0,0,0,,{lines}\n"
-    srt += f"{i}\n00:00:{a:02},000 --> 00:00:{b:02},000\n{caption}\n\n"
+events=json.loads(Path("timing.json").read_text())["events"]
+width=max(1,min(12,story.get("lineWidth",12)))
+for i,(scene,event) in enumerate(zip(scenes,events,strict=True),1):
+    a,b=event["start"],event["end"]
+    caption=scene["caption"]
+    lines=r"\N".join(caption[n:n+width] for n in range(0,len(caption),width))
+    ass += f"Dialogue: 0,0:00:{a:05.2f},0:00:{b:05.2f},Default,,0,0,0,,{lines}\n"
+    times=f"00:00:{a:06.3f} --> 00:00:{b:06.3f}".replace(".",",")
+    srt += f"{i}\n{times}\n"+lines.replace(r"\N","\n")+"\n\n"
 Path("video.ass").write_text(ass)
 Path("video.srt").write_text(srt)
 ff("-f","concat","-i","frames.txt","-i","mix.wav","-vf","fps=24,ass=video.ass",
