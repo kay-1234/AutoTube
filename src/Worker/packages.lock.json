@@ -3,10 +3,15 @@
   "dependencies": {
     "net10.0": {
       "Npgsql": {
-        "type": "Direct",
-        "requested": "[10.0.1, )",
+        "type": "Transitive",
         "resolved": "10.0.1",
         "contentHash": "XyUcxEfqlFomhNTG/ZdGlec+uSOQArKz0Mzz8jYKP/Jj9GM2YabU5CVZtp0yiC4f9hRp+tRZTnHMatJeJ3rwgw=="
+      },
+      "core": {
+        "type": "Project",
+        "dependencies": {
+          "Npgsql": "[10.0.1, )"
+        }
       }
     }
   }

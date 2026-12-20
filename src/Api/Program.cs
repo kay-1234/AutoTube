@@ -1,15 +1,16 @@
 using Npgsql;
 
-var app = WebApplication.CreateBuilder(args).Build();
-await using var db = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder {
-    Host = "db", Username = "postgres", Database = "postgres",
-    Password = File.ReadAllText("/keys/db").Trim(), Timeout = 2, CommandTimeout = 3
-}.ConnectionString);
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequiredConstructorParameters = true);
+var app = builder.Build();
+await using var db = NpgsqlDataSource.Create(Database.Connection);
+await Channels.Map(app, db);
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/health/ready", async () => {
     try {
         await using var probe = db.CreateCommand("SELECT 1");
+        probe.CommandTimeout = 2;
         await probe.ExecuteScalarAsync();
         return Results.Ok();
     } catch (Exception) {
