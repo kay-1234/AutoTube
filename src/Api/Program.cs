@@ -5,6 +5,10 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequir
 var app = builder.Build();
 await using var db = NpgsqlDataSource.Create(Database.Connection);
 await Channels.Map(app, db);
+await using var schema = db.CreateCommand("CREATE TABLE IF NOT EXISTS fixture_state(id text PRIMARY KEY,body text NOT NULL)");
+await schema.ExecuteNonQueryAsync();
+var store = new FixtureStore(db,TimeProvider.System);
+Searches.Map(app,store,new FixedVideos());
 await Productions.Map(app, db);
 app.MapPost("/stories/validate", (Story story) => {
     var errors = story.Errors().ToArray();
