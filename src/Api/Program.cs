@@ -12,6 +12,7 @@ Searches.Map(app,store,new FixedVideos());
 Views.Map(app,store);
 Feeds.Map(app,store);
 Topics.Map(app,store);
+BudgetLedger.Map(app,store);
 await Productions.Map(app, db);
 app.MapPost("/stories/validate", (Story story) => {
     var errors = story.Errors().ToArray();

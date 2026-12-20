@@ -36,3 +36,8 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-11（先行 PR #46）、作業先 feat/at-13。topics.py の404、board.py のボタン未検出から成功。禁止語、全件除外、版別の理由履歴、媒体別表示を確認。ecc-e2e-testing で手入力と保留を確認。画像は docs/screens/board-{360,1280}.png。差分の実画面検査と30日清掃はAT-12後に追補。PR #44 CI成功。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/topics.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-14。
+
+### AT-14　月別の模擬予算を原子的に予約・精算
+
+基点 feat/at-13（先行 PR #47）、作業先 feat/at-14。budget.py の404から成功。残100円で80円の同時要求を1件に限定。不明分保持、重複精算、版・再試行上限を検証。レビューでチャンネル別行ロックと日本時間の月集計を確認。実為替なし。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/budget.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-12。
