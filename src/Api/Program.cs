@@ -1,6 +1,8 @@
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddFilter("Microsoft.AspNetCore",LogLevel.Critical);
+builder.WebHost.UseSetting("detailedErrors","false");
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequiredConstructorParameters = true);
 await using var db = NpgsqlDataSource.Create(Database.Connection);
 var store = new FixtureStore(db,TimeProvider.System);
@@ -25,6 +27,7 @@ app.MapPost("/stories/validate", (Story story) => {
 });
 app.UseDefaultFiles();
 app.UseStaticFiles();
+await Access.Map(app,db);
 app.MapGet("/health/ready", async () => {
     try {
         await using var probe = db.CreateCommand("SELECT 1");

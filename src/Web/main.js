@@ -1,3 +1,4 @@
+import {localFetch as fetch,session} from "./session.js";
 import {Board} from './board.js';
 import '@angular/compiler';
 import {Component, provideZonelessChangeDetection, signal} from '@angular/core';
@@ -10,6 +11,7 @@ async function request(path, options) {
 }
 
 class Studio {
+  async logout(){await fetch("/sessions",{method:"DELETE"}); location.reload();}
   board=signal(false);
   stages = ['設定の確認','台本の検証','動画の書き出し','プレビュー'];
   stage = signal(0);
@@ -59,8 +61,8 @@ class Studio {
   }
 }
 
-Component({selector:'auto-tube', imports:[Board], template:`
-<header><strong>◐　AutoTube</strong><button style="width:auto;padding:9px 16px" (click)="board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button></header>
+Component({selector:'studio-page', imports:[Board], template:`
+<header><strong>◐　AutoTube</strong><button style="width:auto;padding:9px 16px" (click)="board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button><button style="width:auto;padding:8px;font-size:12px" (click)="logout()">終了</button></header>
 @if(board()){<topic-board></topic-board>} @else {<main>
 <section>
   <label>SPACE DEMO　 /　 01</label>
@@ -109,4 +111,26 @@ video{display:block;width:100%;height:100%}.moon{position:absolute;width:52%;asp
 span,b{position:absolute;color:#a4eaff}span{top:26%;right:20%;font-size:48px}b{bottom:10%;width:100%;text-align:center}
 @media(max-width:720px){main{padding:28px 0}header small{font-size:10px}dl div{padding:8px 0}}
 `]})(Studio);
-bootstrapApplication(Studio, {providers:[provideZonelessChangeDetection()]});
+class Admin {
+  signed=signal(false);
+  error=signal(false);
+  async ngOnInit(){this.signed.set(await session());}
+  async login(input){
+    const ok=await session(input.value);
+    input.value='';
+    this.error.set(!ok);
+    this.signed.set(ok);
+  }
+}
+Component({selector:'auto-tube',imports:[Studio],template:`
+@if(signed()){<studio-page></studio-page>} @else {
+<form (submit)="$event.preventDefault();login(key)">
+  <strong>◐　AutoTube</strong><h1>管理者ログイン</h1>
+  <label>管理者キー<input type="password" #key required autocomplete="off"></label>
+  <button>ログイン</button>
+  @if(error()){<p role="alert">キーを確認してください。</p>}
+</form>}`,styles:[`
+form{max-width:360px;margin:12vh auto;padding:24px;font:16px system-ui;color:#142346}
+input,button{width:100%;box-sizing:border-box;padding:14px;margin:10px 0;border-radius:8px;border:1px solid #a6baca;font:inherit}
+button{color:white;background:#12665e;cursor:pointer}`]})(Admin);
+bootstrapApplication(Admin,{providers:[provideZonelessChangeDetection()]});
