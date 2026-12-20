@@ -122,3 +122,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-22（先行 PR #60）、作業先 feat/at-23。slots.py の404から成功。設定→IANA→UTC→制作IDを確認。並行3回で朝昼晩3件、07時→前日22時、150分先行、期限超過の紐付け拒否を検査。自動公開なし。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/slots.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-24。
+
+### 2026-12-20 AT-22 保存済みタイトル検索と承認条件の再表示 （fix/review-reload）
+
+基点 feat/at-23（PR #61）。Refs #22。tests/reload.py は見出しが旧タイトルのまま失敗→修正後、疑似連携、編集、承認、検索、再読込、編集失効、再認可後のチェック解除まで成功。旧版・別宛先・別認可の判定は表示だけに限定。Webビルド・node --test・library.py 成功。docs/screens/review-{1280,360}.png 参照。
+主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-24。

@@ -8,6 +8,7 @@ export async function call(path,body,method=body?'POST':'GET'){
 }
 export class Library {
   items=signal([]); link=signal(null); note=signal('');
+  jst(at){return new Date(Date.parse(at)+9*3600000).toISOString().slice(0,16);}
   async ngOnInit(){await this.load();}
   async load(query=''){
     this.link.set(await call('/channels/space-demo/connection'));
@@ -24,7 +25,7 @@ export class Library {
     const fields=Object.fromEntries(new FormData(form));
     if(!fields.at || !fields.reason)return this.note.set('日時と理由を入力してください');
     try {
-      await call('/productions/'+item.id+'/reviews',{...fields,action,edition:item.edition,
+      await call('/productions/'+item.id+'/reviews',{...fields,expectedGrant:this.link()?.grant,action,edition:item.edition,
         at:new Date(fields.at+':00+09:00').toISOString(),destination:this.link()?.destination??'',
         visibility:'private',kids:fields.kids===''?null:fields.kids==='yes',disclosed:fields.disclosed==='on'});
       this.note.set('記録しました');
@@ -38,7 +39,7 @@ Component({selector:'video-library',template:`
 <button (click)="connect()">疑似連携 · demo-jp</button>
 <p>宛先　{{link()?.valid?link().destination:'未接続'}}　/　非公開・手動承認</p>
 <p role="status">{{note()}}</p>
-@for(item of items();track item.id){
+@for(item of items();track item.id+link()?.grant+item.edition+item.compatible){
 <article>
 <section>
 <h2>{{item.title}}</h2>
@@ -50,12 +51,17 @@ Component({selector:'video-library',template:`
 }
 </section>
 <form #f>
+@if(item.last){<p>保存時の第 {{item.last.data.edition}} 版 · {{item.last.data.destination}}<br>
+{{jst(item.last.data.at).replace('T',' ')}} 日本時間 · 非公開<br>
+子ども向け {{item.last.data.kids===null?'未判定':item.last.data.kids?'はい':'いいえ'}} · 合成表示 {{item.last.data.disclosed?'確認済み':'未確認'}}<br>
+理由　{{item.last.data.reason}}</p>
+@if(!item.compatible){<p>版または認可を再確認してください。</p>}}
 <label>タイトル<input name="title" [value]="item.last?.data.title??item.title"></label>
 <label>説明<input name="description" [value]="item.last?.data.description??'図形とテスト音'"></label>
-<label>公開日時（日本時間）<input type="datetime-local" name="at"></label>
-<label>子ども向け<select name="kids"><option value="">未判定</option><option value="no">いいえ</option><option value="yes">はい</option></select></label>
-<label><input type="checkbox" name="disclosed">合成表示を確認</label>
-<label>判断理由<input name="reason"></label>
+<label>公開日時（日本時間）<input type="datetime-local" name="at" [value]="item.compatible?jst(item.last.data.at):''"></label>
+<label>子ども向け<select name="kids" [value]="!item.compatible||item.last.data.kids===null?'':item.last.data.kids?'yes':'no'"><option value="">未判定</option><option value="no">いいえ</option><option value="yes">はい</option></select></label>
+<label><input type="checkbox" name="disclosed" [checked]="item.compatible&&item.last.data.disclosed">合成表示を確認</label>
+<label>判断理由<input name="reason" [value]="item.compatible?item.last.data.reason:''"></label>
 <button type="button" (click)="decide(item,f,'edit')">編集保存</button>
 <button type="button" (click)="decide(item,f,'return')">差し戻す</button>
 <button type="button" [disabled]="!item.ready||item.approved||!link()?.valid" (click)="decide(item,f,'approve')">承認</button>
