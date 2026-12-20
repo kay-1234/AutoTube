@@ -95,3 +95,5 @@ POST /channels/space-demo/searches に {"region":"JP","term":"月","since":"2026
 GET /videos/{動画ID}/observations は直近30日の履歴。POST は observedAt（UTC）、viewCount（欠測時null）、hidden（非公開）を指定する。同時刻は訂正扱い。読み書き時に期限切れを削除する。
 
 POST /feeds/JP に xml フィールドで国別の固定 RSS 2.0 を投入。GET /feeds/JP は直近の正常な一覧。64KiBまで。リンクは参照表示用で取得しない。
+
+「企画候補」は GET /channels/space-demo/topics で設定版に紐づく検索、JPフィードのキーワード一致、手入力を取得。POST は term、末尾 /{候補ID}/decisions は action（accept/hold/reject）と reason を受け取る。承認や投稿には連動しない。

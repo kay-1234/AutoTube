@@ -20,10 +20,12 @@ jobs:
       - run: python3 tests/search.py
       - run: python3 tests/views.py
       - run: python3 tests/rss.py
+      - run: python3 tests/topics.py
       - run: python3 tests/story.py
       - run: python3 tests/jobs.py docker compose restart worker
       - run: python3 -m pip install playwright==1.51.0
       - run: python3 tests/preview.py
+      - run: python3 tests/board.py
       - run: docker run --rm --network host -v "$PWD/tests:/tests" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /tests/Smoke
       - run: docker run --rm -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /repo/tests/Assets
       - if: always()
