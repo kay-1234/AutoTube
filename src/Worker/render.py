@@ -62,7 +62,6 @@ audio=["-an"] if plan.exists() and json.loads(plan.read_text())["missingAudio"] 
 ff("-f","concat","-i","frames.txt","-i","mix.wav","-vf",filters+"ass=video.ass",
    "-t",str(duration),"-pix_fmt","yuv420p","-c:v","libx264","-threads","3","-preset","veryfast",
    *audio,"-movflags","+faststart","video.mp4")
-if plan.exists():
-    from media_check import inspect_media
-    report=inspect_media("video.mp4")
-    Path("quality.json").write_text(json.dumps(dict(report,seconds=seconds)))
+from media_check import inspect_media
+report=inspect_media("video.mp4")
+Path("quality.json").write_text(json.dumps(dict(report,seconds=seconds)))
