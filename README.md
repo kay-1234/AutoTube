@@ -2,9 +2,9 @@
 
 ## 開発版を試す
 
-開発ブランチ `feat/at-28` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+開発ブランチ `feat/at-29` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. クローンしたリポジトリで `git switch feat/at-28` を実行する。
+1. クローンしたリポジトリで `git switch feat/at-29` を実行する。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。

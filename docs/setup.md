@@ -4,9 +4,9 @@
 
 ## 開発版を試す
 
-開発ブランチ `feat/at-28` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+開発ブランチ `feat/at-29` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. クローンしたリポジトリで `git switch feat/at-28` を実行する。
+1. クローンしたリポジトリで `git switch feat/at-29` を実行する。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。
@@ -155,3 +155,9 @@ POST /slots/{id}/schedules に at（承認済み日時）、outcome（ok、lost�
 疑似受信側を独立保存する。schedules と cancellations は ok、failed（明示失敗）、notReached（未到達）、lost（受信後応答消失）だけを受け付ける。reconciliations の outcome=unavailable は202で警告を維持。確認できるまで再送をしない。
 
 「チャンネル」で設定だけを複製し、編集対象を選択して時刻・ジャンル・月上限を変更する。複製先は独立した疑似接続、制作ジョブ、素材と台帳を持つ。管理者は全体を扱い、limited ロールは同名チャンネルだけ参照できる。従来の本日の運営画面は space-demo 用。
+
+### 非公開バケットの模擬検査
+
+新しいプロジェクトで MEDIA_BACKEND=private を API と Worker の両方に指定する。実 R2 やネットワークを使わず、media ボリュームの objects 配下を使う。30日経過後は論理的に非表示。物理削除は行わない。POST /workspaces/{scope}/jobs/{id}/links で name と seconds（1〜300）を指定する。取得は署名、ロール、期限、管理範囲を照合し、API再起動時にも失効する。署名URLを共有しない。
+
+バックアップ前に API と Worker を停止する。同じ時点の PostgreSQL ダンプと media ボリュームを非公開で保管し、同じバックエンド設定の空環境に復元する。起動前に channel・制作 UUID・版別の manifest.json と SHA-256 を照合し、不一致なら起動を保留する。dotnet run --project tests/Assets で両方式の保存・復元契約を確認する。
