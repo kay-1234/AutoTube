@@ -127,3 +127,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-23（PR #61）。Refs #22。tests/reload.py は見出しが旧タイトルのまま失敗→修正後、疑似連携、編集、承認、検索、再読込、編集失効、再認可後のチェック解除まで成功。旧版・別宛先・別認可の判定は表示だけに限定。Webビルド・node --test・library.py 成功。docs/screens/review-{1280,360}.png 参照。
 主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-24。
+
+### AT-24　承認と宛先を照合し中断位置から疑似送信を再開
+
+基点 fix/review-reload（先行 PR #62）、作業先 feat/at-24。uploads.py の404から成功。素材ハッシュ・設定・承認時刻・認可・停止を照合。未承認と別宛先は開始なし、通信断と応答消失後も開始1件を確認。模擬受信のみ。PR #60 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/uploads.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-25。
