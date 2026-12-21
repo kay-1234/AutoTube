@@ -1,3 +1,4 @@
+from api import sign_in
 """Offline browser test. Install Playwright and Chromium before running."""
 import shutil
 from pathlib import Path
@@ -12,6 +13,7 @@ with sync_playwright() as pw:
     orders = []
     page.on("request", lambda req: orders.append(req.url) if req.url == base+"/productions" else None)
     page.goto(base)
+    sign_in(page)
     page.get_by_text("サンプル生成").wait_for(timeout=6000)
     page.get_by_role("button",name="サンプル生成",exact=True).evaluate("b=>{b.click(); b.click();}")
     page.locator("video").wait_for(timeout=180000)

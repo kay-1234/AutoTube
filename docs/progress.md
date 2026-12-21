@@ -96,3 +96,12 @@ PR #54 (720d934)、#55 (d02bc54)、#56 (3d05c9b) の CI 成功。
 
 基点 feat/at-18（先行 PR #56）、作業先 feat/at-19。quality.py は404と音声欠落検出失敗から成功。API・Workerビルドとmedia_check.py成功。採用企画→台帳→制作ID→素材版を調査。実MP4の音声欠落を検出し6枚・完了工程を維持して再多重化。出典・権利・合成表示は手動確認、黒画面・音量はFFmpeg。重複判定は切り口完全一致。レビューで常時公開不可を確認。実AI・知覚類似判定は対象外。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Worker、python3 tests/quality.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は CI照合後にAT-20。
+
+## 2026-12-20　運用の疑似試験
+
+autotube-resume により #57 d35b6e1 と origin 一致、CI 成功、未保存なしを確認。以降は主担当が explorer、reviewer と ecc-tdd-workflow、ecc-api-design、ecc-verification-loop、画面では ecc-e2e-testing を直接適用。テストは一時 PostgreSQL と固定データ。各PRのCIは先端SHAで照合。実認証、外部API・投稿・追加課金は行わない。
+
+### AT-20　制作・素材APIを管理者認証とCSRF検証で保護
+
+基点 feat/at-19（先行 PR #57）、作業先 feat/at-20。security.py の401不一致から成功。ルーティング全体を調査し、制作・動画・字幕、別範囲403、CSRF、監査・設定・ログの原文漏洩を検査。API・台本・login.py・board.py、Webビルドとnode --test成功。画像 docs/screens/login-{1280,360}.png。キーとセッションは一時的。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/security.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-21。

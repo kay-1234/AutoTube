@@ -86,11 +86,11 @@ POST /productions に {"key":"新しいUUID","channelId":"space-demo","revision"
 
 起動後 http://127.0.0.1:8080 で「サンプル生成」を押す。設定確認、台本検証、書き出しの順に進む。プレーヤーで再生し「字幕を保存」で SRT を取得する。同じブラウザで再読込しても同じ制作を参照する。「別の制作として再生成」で新しい ID を作成する。失敗時は表示された工程の原因を取り除いて「この工程から再試行」を押す。制作中に Worker が停止した場合は docker compose start worker で復帰し、リース満了まで最大5分待つ。
 
-結合検査は事前に Chrome または Chromium と Python の playwright パッケージ（CI は 1.51.0）を用意し、起動後に python3 tests/preview.py を実行する。外部へのページ通信を遮断し、連打、再生、字幕取得、PC・360px幅、疑似失敗応答を検証する。画像は artifacts に出力する。API はローカル開発専用で認証なし。外部公開しない。
+結合検査は事前に Chrome または Chromium と Python の playwright パッケージ（CI は 1.51.0）を用意し、起動後に python3 tests/preview.py を実行する。外部へのページ通信を遮断し、連打、再生、字幕取得、PC・360px幅、疑似失敗応答を検証する。画像は artifacts に出力する。API はローカル開発専用で管理者ログイン必須。外部公開しない。
 
 ## 鍵不要の収集 fixture
 
-POST /channels/space-demo/searches に {"region":"JP","term":"月","since":"2026-01-01T00:00:00Z","until":"2026-02-01T00:00:00Z"} を送る。期間は開始含む、終了含まず。検索結果は経路別に取得し、180秒以下は短尺候補とする。Shorts の確定判定はしない。API 環境変数 SearchLimit（既定3ページ）と SearchMinutes（既定60分）は全チャンネル共有。部分取得は limited、枠切れは429と nextAt。同じ条件は次回までキャッシュ。開発専用の固定データで、認証なし。検査は初期状態のテスト用DBで行う。
+POST /channels/space-demo/searches に {"region":"JP","term":"月","since":"2026-01-01T00:00:00Z","until":"2026-02-01T00:00:00Z"} を送る。期間は開始含む、終了含まず。検索結果は経路別に取得し、180秒以下は短尺候補とする。Shorts の確定判定はしない。API 環境変数 SearchLimit（既定3ページ）と SearchMinutes（既定60分）は全チャンネル共有。部分取得は limited、枠切れは429と nextAt。同じ条件は次回までキャッシュ。開発専用の固定データで、管理者ログイン必須。検査は初期状態のテスト用DBで行う。
 
 GET /videos/{動画ID}/observations は直近30日の履歴。POST は observedAt（UTC）、viewCount（欠測時null）、hidden（非公開）を指定する。同時刻は訂正扱い。読み書き時と API 起動時・以後1時間ごとに30日超の履歴を削除する。
 
@@ -126,3 +126,7 @@ docker compose -p autotube-check down
 2. 描画タスク取得後 POST /productions/{task}/edits に sourceVerified、rightsKnown、disclosed の真偽値を送る。missingAudio は試験用の任意項目。シーン数と音声の模擬費用を予約・記録し、Worker が plan.json、静止画、テスト音、字幕、動画、検査結果を同じ版に保管する。
 3. 完了後 GET /productions/{task}/quality で判定する。出典・利用条件・合成表示は手動確認値。PUT で確認値だけを更新できる。音声トラック欠落時は POST /productions/{task}/repairs に {"stage":"speech"} を送ると、保存済みのミックス音と映像を再利用して第2版を作る。音源自体が欠損・破損した場合は復旧できない。
 4. 合格時も awaitingApproval、publishable=false のまま。重複検査は同一チャンネルの切り口完全一致。映像の知覚的な類似判定は行わない。
+
+## 管理者認証
+
+Linux Compose の API 起動時、開発用のランダムキーを /tmp/autotube-auth に生成する。ローカル端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行して管理者キー欄に入力する。表示を共有・記録しない。キーは再起動で更新。セッションは4時間、終了ボタンで破棄。limited は同名範囲の設定参照のみ。/health/ready と静的画面を除きログイン必須。変更時は X-CSRF が必要。監査は GET /audit の直近100件。HTTP のためループバック専用。

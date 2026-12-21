@@ -1,3 +1,4 @@
+from api import sign_in
 from playwright.sync_api import sync_playwright
 import shutil
 from uuid import uuid4
@@ -7,6 +8,7 @@ with sync_playwright() as p:
     origin="http://127.0.0.1:8080"
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin+"/") else r.abort())
     page.goto(origin+"/")
+    sign_in(page)
     page.get_by_role("button",name="企画候補").click(timeout=3000)
     page.get_by_role("button",name="収集サンプルを表示").click(timeout=3000)
     moon=page.locator("article").filter(has_text="150,000回").first
