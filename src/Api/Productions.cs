@@ -17,6 +17,7 @@ static class Productions {
               lease timestamptz, run uuid, attempts int NOT NULL DEFAULT 0);
             ALTER TABLE productions ADD COLUMN IF NOT EXISTS recipe jsonb;
             ALTER TABLE productions ADD COLUMN IF NOT EXISTS evidence jsonb;
+            ALTER TABLE productions ADD COLUMN IF NOT EXISTS quality_revision int NOT NULL DEFAULT 0;
             CREATE UNIQUE INDEX IF NOT EXISTS single_angle ON productions(channel,(recipe->'plan'->>'angle')) WHERE recipe IS NOT NULL;
             CREATE TABLE IF NOT EXISTS steps(
               id uuid REFERENCES productions, stage int, run uuid, finished timestamptz,
@@ -25,9 +26,11 @@ static class Productions {
         await migrate.ExecuteNonQueryAsync();
         app.MapGet("/productions/{id:guid}/assets", async (Guid id) =>
             Fixture.Store.List(await Current(db,id)));
-        app.MapGet("/productions/{id:guid}/files/{name}", async (Guid id, string name) => {
+        app.MapGet("/productions/{id:guid}/files/{name}", async (Guid id, string name,int? version) => {
             if (name is not ("video.mp4" or "video.srt")) return Results.NotFound();
-            var path = Fixture.Store.Resolve(await Current(db,id),name);
+            var current=await Current(db,id);
+            if(version<1 || version>current.Version) return Results.NotFound();
+            var path = Fixture.Store.Resolve(current with {Version=version??current.Version},name);
             if (!File.Exists(path)) return Results.NotFound();
             return name == "video.mp4" ? Results.File(path,"video/mp4",enableRangeProcessing:true)
                 : Results.File(path,"application/x-subrip","video.srt");
