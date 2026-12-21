@@ -182,3 +182,7 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-32（先行 PR #72）、作業先 feat/at-33。主担当がECCの調査・API設計・E2E・認可と台帳をレビュー。JST経過日単位、公開当日の長さは異なる。PCと360pxで同意・同期・時刻・形式・秒数・欠測・解除を確認、docs/screens/compare-*に保存。台帳未登録分は未確定。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/comparison.py、npm run build、node --test、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-34。
+
+### AT-33 追補　終了済みの同じJST暦日だけを比較
+
+feat/at-33 → fix/complete-days。先行 #73。公開当日を除外できなかったE2Eを先に確認。翌日を1日目として終了済み24時間、日中取得は再取得待ち。npm run build、node --test、tests/comparison.py（PC・360px）、check.py、check_ecc.py成功。外部計測なし。次はAT-34。
