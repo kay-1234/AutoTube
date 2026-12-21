@@ -107,3 +107,5 @@ POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱
 企画候補で YouTube「月」を採用し、POST /channels/space-demo/drafts に job（新しいUUID）、topic（yt-moon）、scenario（normal）を渡す。検証済みの固定出典だけを扱い、検証成功後も review に留める。検査は search.py → rss.py → topics.py → drafts.py の順。
 
 POST /drafts/{job}/motions に mode（still、intro、full）と timeout（模擬応答消失）を指定。GET /drafts/{job}/motions/{task} で1時間以内に描画指示を取得。不明時は confirmFallback として残し、再送しない。
+
+Worker の speech.py は文字ごとの自作テスト音で発話を模擬する。story.json の dictionary と lineWidth（上限12）を参照し、尺超過時は timing.json に短縮候補を返す。人声・音声サービスは使わない。
