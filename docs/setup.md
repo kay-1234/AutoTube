@@ -97,3 +97,7 @@ GET /videos/{動画ID}/observations は直近30日の履歴。POST は observedA
 POST /feeds/JP に xml フィールドで国別の固定 RSS 2.0 を投入。GET /feeds/JP は直近の正常な一覧。64KiBまで。リンクは参照表示用で取得しない。
 
 「企画候補」は GET /channels/space-demo/topics で設定版に紐づく検索、JPフィードのキーワード一致、手入力を取得。POST は term、末尾 /{候補ID}/decisions は action（accept/hold/reject）と reason を受け取る。承認や投稿には連動しない。
+
+模擬台帳 GET/POST /channels/{id}/reservations。job（UUID）、revision、units、product（fixture）、attempt（初回0）で予約。PUT /channels/{id}/reservations/{job}?attempt=0 の actual に実績円または不明時null。月は予約時の日本時間、固定円単価で換算係数1。外部決済なし。
+
+POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱う。regional と counts を独立指定。mockKey は真偽値で本物の鍵を渡さない。simulate429 時は60秒待機。月枠不足は state=budget。
