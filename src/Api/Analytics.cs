@@ -19,14 +19,18 @@ static class Analytics {
             var now=o.Now(store);
             if(input.Mode is not ("pending" or "zero" or "updated") ||
                 input.Day>DateOnly.FromDateTime(now.ToOffset(TimeSpan.FromHours(9)).Date)) return Results.UnprocessableEntity();
-            foreach(var s in o.Slots.Values) {
-                if(s.State!="published" || s.Video==null || s.Bound?.Data.Destination!=o.Link.Destination ||
-                    s.PublishAt is not {} at || DateOnly.FromDateTime(at.ToOffset(TimeSpan.FromHours(9)).Date)>input.Day) continue;
-                var key=$"{s.Video}/{input.Day:yyyy-MM-dd}";
-                if(input.Mode=="pending" && o.Metrics.GetValueOrDefault(key)?.EngagedViews!=null) continue;
-                int? factor=input.Mode switch {"pending"=>null,"zero"=>0,_=>at.Hour+1};
-                o.Metrics[key]=new(s.Id,s.Video,input.Day,now,100*factor,3.5m*factor,factor);
+            void Record(Guid id,string video,DateTimeOffset at) {
+                if(DateOnly.FromDateTime(at.ToOffset(TimeSpan.FromHours(9)).Date)>input.Day) return;
+                var key=$"{video}/{input.Day:yyyy-MM-dd}";
+                if(input.Mode=="pending" && o.Metrics.GetValueOrDefault(key)?.EngagedViews!=null) return;
+                int? factor=input.Mode switch {"pending"=>null,"zero"=>0,_=>at.UtcDateTime.Hour+1};
+                o.Metrics[key]=new(id,video,input.Day,now,100*factor,3.5m*factor,factor);
             }
+            foreach(var s in o.Slots.Values)
+                if(s.State=="published" && s.Video!=null && s.Bound?.Data.Destination==o.Link.Destination &&
+                    s.PublishAt is {} at) Record(s.Id,s.Video,at);
+            if(o.Link.Destination=="demo-alt")
+                foreach(var sample in o.Samples) Record(sample.Id,"sample-"+sample.Id,sample.PublishAt);
             return Results.Ok(o.Metrics.Values.Where(m=>m.Day==input.Day));
         }));
     }

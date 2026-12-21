@@ -190,3 +190,7 @@ feat/at-33 → fix/complete-days。先行 #73。公開当日を除外できな�
 ### AT-34 手動承認した字幕幅を新規制作に固定し復元
 
 fix/complete-days → feat/at-34。先行 #74。PR #72～74 CI成功（復元含む）。主担当がECC調査、404からテスト先行、API設計、実制作E2E、差分レビュー。制作登録時の幅未反映で3本同一となる失敗を修正。API・Worker build、Web build、node --test、tests/experiment.py、check.py、check_ecc.py成功。PC・360pxで仮説・保留・承認・評価保留・復元を確認。新規3本のMP4とSRTが12→6で変化し12に戻すと先頭と一致。枠に割当済みの既存動画は不変。字幕幅のみ、実投稿なし。次は独立サンプル・統合試験と資料更新。
+
+### AT-32〜34 統合　制作時の字幕幅と独立サンプル、運用資料
+
+feat/at-34 → feat/isolated-walkthrough。先行 #75 CI成功（復元含む）。主担当がECCの調査・API設計・E2E・レビュー・検証を実施。サンプル未実装で操作失敗、比較APIのcaptionWidth欠落でKeyErrorを確認して修正。空の一時PostgreSQLとWorkerでtests/sample.py、tests/experiment.py（trial_historyを含む）成功。実制作3本を模擬承認・予約・照合し、復元後も制作時の12・6・12文字で絞り込み可能。期限前409、期限後採用、別チャンネルへの切替、PC・360pxを確認。APIとWebのbuild、node --test、check.py、check_ecc.py成功。README、docs/implementation.md、docs/screensを更新。実接続・実投稿・料金発生なし。次は本PRのCI確認とdocs/implementation.mdの優先課題。
