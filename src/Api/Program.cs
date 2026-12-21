@@ -22,6 +22,7 @@ Motions.Map(app,store);
 await Productions.Map(app, db);
 Edits.Map(app,store,db);
 Connections.Map(app,store);
+Automation.Map(app,store,db);
 Workspaces.Map(app,store,db);
 ObjectLinks.Map(app,store,db);
 Library.Map(app,store,db);
