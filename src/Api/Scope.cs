@@ -9,7 +9,7 @@ static class Scope {
         app.Use(async (ctx,next)=>{
             var route=(ctx.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText??"";
             var id=ctx.Request.Query["workspace"].FirstOrDefault()??"space-demo";
-            if(!route.StartsWith("/automation") && !route.StartsWith("/slots") && !route.StartsWith("/productions") &&
+            if(!route.StartsWith("/analytics") && !route.StartsWith("/automation") && !route.StartsWith("/slots") && !route.StartsWith("/productions") &&
                 !route.StartsWith("/operations") && !route.StartsWith(Operations.Root+"/") &&
                 route!="/library") {await next();return;}
             if(await store.Channel(id) is not Channel channel){ctx.Response.StatusCode=404;return;}

@@ -172,3 +172,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-30（先行 PR #70）、作業先 feat/at-31。PR #69・#70 CI成功（復元含む）。README・setup・releaseを統一し#70の取得SHA一致。ECC主担当が同意境界と監査をレビュー。期限切れ・解除・3枠・再送防止を確認。自作fixtureの明示実行限定。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/automation.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-32。
+
+### AT-32　自チャンネルの日別模擬実績と追加同意
+
+基点 feat/at-31（先行 PR #71）、作業先 feat/at-32。PR #70・71 CI成功。中断時の404から再開。ECC主担当が認可境界、訂正・未確定・ゼロ・別チャンネル・再連携を検証。JST一日単位の明示同期限定。画面は次。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/analytics.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-33。
