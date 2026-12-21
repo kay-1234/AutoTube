@@ -55,3 +55,5 @@ if __name__=="__main__":
     for file in ("video.srt","video.mp4"):
         assert a[file]==c[file] and a[file]!=b[file]
     assert hashes(keys[0])==a
+    from trial_history import run
+    run(scope,keys)

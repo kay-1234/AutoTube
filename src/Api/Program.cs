@@ -25,6 +25,7 @@ Connections.Map(app,store);
 Automation.Map(app,store,db);
 Comparisons.Map(app,store,db);
 Analytics.Map(app,store);
+Samples.Map(app,store,db);
 Experiments.Map(app,store);
 Workspaces.Map(app,store,db);
 ObjectLinks.Map(app,store,db);
