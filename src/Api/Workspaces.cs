@@ -31,16 +31,8 @@ static class Workspaces {
             await using var cmd=db.Sql("SELECT id,revision,state FROM productions WHERE channel=$1 ORDER BY id LIMIT 100",scope);
             await using var r=await cmd.ExecuteReaderAsync();
             while(await r.ReadAsync()) jobs.Add(new {id=r.GetGuid(0),revision=r.GetInt32(1),state=r.GetString(2)});
-            var connected=scope=="space-demo"?(await store.Read<Operations>(Operations.Key)).Valid(store,config.Revision)
-                :ledger.MockGrant!=null;
+            var connected=(await store.Read<Operations>("operations:"+scope)).Valid(store,config.Revision);
             return Results.Ok(new {config,jobs,connected,stopped=ledger.Paused});
-        });
-        app.MapPost(path+"/connection",async (string scope,StopRequest data)=>{
-            if(scope=="space-demo" || await store.Channel(scope)==null) return Results.BadRequest();
-            return await store.Update<Ledger>("budget:"+scope,l=>{
-                l.MockGrant=data.Stopped?null:Guid.NewGuid();
-                return Results.Ok(new {connected=l.MockGrant!=null});
-            });
         });
         app.MapPost(path+"/stop",async (string scope,StopRequest data)=>{
             if(await store.Channel(scope)==null) return Results.NotFound();

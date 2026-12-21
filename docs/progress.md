@@ -157,3 +157,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-28（先行 PR #67）、作業先 feat/at-29。objects.py 404から成功。tests/Assets で2方式の保存・複製復元ハッシュ・期限検査、URLの署名・範囲・時計を検証。Compose設定成功。実R2、物理削除なし。PR #66 CI成功。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/objects.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-28運営画面追補→AT-30。
+
+### 2026-12-20 AT-28 運営対象の切替とチャンネル別の承認・予約・停止 （fix/channel-operations）
+
+基点 feat/at-29（PR #68）。Refs #28。multi.py は他チャンネルの一覧混入から改善。設定時刻、素材ID、認可、承認、台帳、個別停止を選択範囲で照合。別素材送信0件、個別・全体停止、PC・360pxで承認→予約→取消→照合→切替とsecurity.py、operations.py成功。画像 docs/screens/multi-{1280,360}.png。複製先の宛先は疑似demo-alt。元の企画・台本生成はデモ専用。PR #67 CI成功。
+主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-30。

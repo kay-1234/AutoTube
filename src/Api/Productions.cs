@@ -5,7 +5,7 @@ record Order(Guid Key, string ChannelId, int Revision);
 static class Productions {
     public static async Task<Edition> Current(NpgsqlDataSource db,Guid id) {
         await using var cmd=db.Sql("SELECT stage FROM productions WHERE id=$1",id);
-        return Fixture.Edition(id) with {Version=await cmd.ExecuteScalarAsync() is 4 ? 2 : 1};
+        return Fixture.Edition(id) with {Channel=Scope.Id,Version=await cmd.ExecuteScalarAsync() is 4 ? 2 : 1};
     }
 
     public static async Task Map(WebApplication app, NpgsqlDataSource db) {

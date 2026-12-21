@@ -20,7 +20,7 @@ static class Uploads {
 
     public static bool Allowed(Operations ops,Slot s,LibraryItem item,FixtureStore store,Channel c) {
         var approval=ops.Current(item,store);
-        return !ops.Paused(s) && s.Production==item.Id && s.Revision==c.Revision && c.Revision==1 &&
+        return !ops.Paused(s) && s.Production==item.Id && s.Revision==c.Revision && c.Revision==Scope.Revision &&
             approval!=null && approval.Data.At==s.At && (s.Bound==null || s.Bound==approval) &&
             c.Publishing is {DryRun:true,Mode:"manual"};
     }
@@ -30,8 +30,8 @@ static class Uploads {
             if(input.Outcome is not ("ok" or "disconnect" or "lost")) return Results.BadRequest();
             var item=await Item(id,store,db);
             if(item==null) return Results.Conflict();
-            var channel=(await store.Channel("space-demo"))!;
-            var ledger=await store.Read<Ledger>("budget:space-demo");
+            var channel=(await store.Channel(Scope.Id))!;
+            var ledger=await store.Read<Ledger>("budget:"+Scope.Id);
             var month=store.Now.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM");
             if(ledger.Paused || ledger.Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)>=channel.Budget.MonthlyLimit)
                 return Results.Conflict(new {code="budget"});
@@ -41,7 +41,7 @@ static class Uploads {
                     return Results.Conflict();
                 if(s.State is "unknown" or "private") return Results.Ok(s);
                 if(s.State is not ("planned" or "interrupted")) return Results.Conflict();
-                var size=new FileInfo(Fixture.Store.Resolve(new("space-demo",item.Id,item.Edition),"video.mp4")).Length;
+                var size=new FileInfo(Fixture.Store.Resolve(new(Scope.Id,item.Id,item.Edition),"video.mp4")).Length;
                 if(s.Session==null) {
                     s.Session=Guid.NewGuid();
                     s.Bound=ops.Current(item,store);
