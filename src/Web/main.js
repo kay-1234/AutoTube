@@ -1,3 +1,4 @@
+import {Insights} from "./insights.js";
 import {Channels} from './channels.js';
 import {Operations} from './operations.js';
 import {Library} from './library.js';
@@ -15,7 +16,7 @@ async function request(path, options) {
 
 class Studio {
   async logout(){await fetch("/sessions",{method:"DELETE"}); location.reload();}
-  settings=signal(false); ops=signal(false); board=signal(false); library=signal(false);
+  insights=signal(false); settings=signal(false); ops=signal(false); board=signal(false); library=signal(false);
   stages = ['設定の確認','台本の検証','動画の書き出し','プレビュー'];
   stage = signal(0);
   state = signal('idle');
@@ -64,9 +65,9 @@ class Studio {
   }
 }
 
-Component({selector:'studio-page', imports:[Board,Library,Operations,Channels], template:`
-<header><strong>◐　AutoTube</strong><button style="width:auto;padding:8px" (click)="settings.set(!settings());library.set(false);board.set(false);ops.set(false)">{{settings()?"制作へ":"チャンネル"}}</button><button style="width:auto;padding:8px" (click)="settings.set(false);library.set(false);board.set(false);ops.set(!ops())">{{ops()?"制作":"本日の運営"}}</button><button style="width:auto;padding:8px" (click)="settings.set(false);ops.set(false);board.set(false);library.set(!library())">{{library()?"制作へ":"ライブラリ"}}</button><button style="width:auto;padding:9px 16px" (click)="settings.set(false);ops.set(false);library.set(false);board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button><button style="width:auto;padding:8px;font-size:12px" (click)="logout()">終了</button></header>
-@if(settings()){<channel-settings></channel-settings>} @else if(ops()){<operation-page></operation-page>} @else if(library()){<video-library></video-library>} @else if(board()){<topic-board></topic-board>} @else {<main>
+Component({selector:'studio-page', imports:[Insights,Board,Library,Operations,Channels], template:`
+<header><strong>◐　AutoTube</strong><button style="width:auto;padding:8px" (click)="insights.set(!insights());settings.set(false);ops.set(false);board.set(false);library.set(false)">{{insights()?"制作へ":"実績比較"}}</button><button style="width:auto;padding:8px" (click)="insights.set(false);settings.set(!settings());library.set(false);board.set(false);ops.set(false)">{{settings()?"制作へ":"チャンネル"}}</button><button style="width:auto;padding:8px" (click)="insights.set(false);settings.set(false);library.set(false);board.set(false);ops.set(!ops())">{{ops()?"制作":"本日の運営"}}</button><button style="width:auto;padding:8px" (click)="insights.set(false);settings.set(false);ops.set(false);board.set(false);library.set(!library())">{{library()?"制作へ":"ライブラリ"}}</button><button style="width:auto;padding:9px 16px" (click)="insights.set(false);settings.set(false);ops.set(false);library.set(false);board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button><button style="width:auto;padding:8px;font-size:12px" (click)="insights.set(false);logout()">終了</button></header>
+@if(insights()){<insight-page/>} @else if(settings()){<channel-settings></channel-settings>} @else if(ops()){<operation-page></operation-page>} @else if(library()){<video-library></video-library>} @else if(board()){<topic-board></topic-board>} @else {<main>
 <section>
   <label>SPACE DEMO　 /　 01</label>
   <h1>月を描く30秒の<br>図形テスト</h1>
