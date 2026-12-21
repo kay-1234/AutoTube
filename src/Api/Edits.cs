@@ -35,9 +35,10 @@ static class Edits {
             if (reservation?.State!="reserved") return Results.Conflict(new {code="budget"});
             cmd.Parameters.AddWithValue(JsonSerializer.Serialize(new {draft.Plan,task.Seconds,task.Draft,charge,evidence.MissingAudio},Web));
             cmd.Parameters.AddWithValue(JsonSerializer.Serialize(evidence,Web));
+            cmd.Parameters.AddWithValue(ledger.CaptionWidth);
             cmd.CommandText="""
-                INSERT INTO productions(id,channel,revision,recipe,evidence)
-                VALUES($1,'space-demo',1,$2::jsonb,$3::jsonb) ON CONFLICT DO NOTHING
+                INSERT INTO productions(id,channel,revision,recipe,evidence,caption_width)
+                VALUES($1,'space-demo',1,$2::jsonb,$3::jsonb,$4) ON CONFLICT DO NOTHING
                 """;
             if (await cmd.ExecuteNonQueryAsync()!=1) return Results.Conflict(new {code="duplicate"});
             ledger.Settle(charge,0,reservation.Estimate);
