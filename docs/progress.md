@@ -194,3 +194,9 @@ fix/complete-days → feat/at-34。先行 #74。PR #72～74 CI成功（復元含
 ### AT-32〜34 統合　制作時の字幕幅と独立サンプル、運用資料
 
 feat/at-34 → feat/isolated-walkthrough。先行 #75 CI成功（復元含む）。主担当がECCの調査・API設計・E2E・レビュー・検証を実施。サンプル未実装で操作失敗、比較APIのcaptionWidth欠落でKeyErrorを確認して修正。空の一時PostgreSQLとWorkerでtests/sample.py、tests/experiment.py（trial_historyを含む）成功。実制作3本を模擬承認・予約・照合し、復元後も制作時の12・6・12文字で絞り込み可能。期限前409、期限後採用、別チャンネルへの切替、PC・360pxを確認。APIとWebのbuild、node --test、check.py、check_ecc.py成功。README、docs/implementation.md、docs/screensを更新。実接続・実投稿・料金発生なし。次は本PRのCI確認とdocs/implementation.mdの優先課題。
+
+### 2026-12-21　初回の main 統合
+
+#35〜#42、#44〜#76 の41件を #76 の先端 3fabdad から integration/at-01-34 にまとめた。#43 はすでに main にあり、#44 で取り込み済み。#35 の起動試験は #36 以降、#47〜49 のプレビュー試験の失敗は #50 のボタン指定修正以降で確認。全件を含む #76 の CI は復元を含めて成功。初回だけ復元先を #76 に固定し、main 起動手順を更新。最終結果は統合 PR の Actions と main の履歴で確認する。
+
+統合後は main を基点に [実装範囲と本番前の課題](implementation.md) の先頭から再開する。外部API・実投稿・従量課金はいずれも保留。開発版は fixture、dryRun、手動承認で検証する。
