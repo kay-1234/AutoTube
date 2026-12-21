@@ -4,9 +4,9 @@
 
 ## 開発版を試す
 
-開発ブランチ `feat/at-22` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+開発ブランチ `feat/at-23` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. クローンしたリポジトリで `git switch feat/at-22` を実行する。
+1. クローンしたリポジトリで `git switch feat/at-23` を実行する。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。
@@ -143,3 +143,5 @@ docker compose -p autotube-check down
 Linux Compose の API 起動時、開発用のランダムキーを /tmp/autotube-auth に生成する。ローカル端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行して管理者キー欄に入力する。表示を共有・記録しない。キーは再起動で更新。セッションは4時間、終了ボタンで破棄。limited は同名範囲の設定参照のみ。/health/ready と静的画面を除きログイン必須。変更時は X-CSRF が必要。監査は GET /audit の直近100件。HTTP のためループバック専用。
 
 疑似OAuthは /channels/space-demo 配下の authorizations → callbacks → connection。demo-jp と demo-alt のみ。state は5分、認可は1時間。refreshes で更新、DELETE connection で解除。clock は隔離した疑似運用時刻だけを秒単位で進める。
+
+POST /slots に date（日本の暦日 YYYY-MM-DD）を指定する。GET /slots?date=... で確認し、PUT /slots/{id}/production に production（制作UUID）を渡す。設定版変更時は未送信枠を再計算し、期限後は見送る。

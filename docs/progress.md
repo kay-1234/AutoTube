@@ -117,3 +117,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-21（先行 PR #59）、作業先 feat/at-22。library.py の404と画面未検出から成功。版・品質・ハッシュ、未判定、重複、編集失効、差し戻しを確認。PCと360pxでlibrary_ui.py、ログイン→生成→再生・字幕、API再起動時のキー更新も検査。画像 docs/screens/library-{1280,360}.png。PR #59 CI成功。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/library.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-23。
+
+### AT-23　東京の設定時刻から重複しない制作枠を保存
+
+基点 feat/at-22（先行 PR #60）、作業先 feat/at-23。slots.py の404から成功。設定→IANA→UTC→制作IDを確認。並行3回で朝昼晩3件、07時→前日22時、150分先行、期限超過の紐付け拒否を検査。自動公開なし。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/slots.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-24。
