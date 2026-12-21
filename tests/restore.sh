@@ -2,9 +2,17 @@
 # CI only: create an unused project and restore the prior build there.
 set -eu
 test "${GITHUB_ACTIONS:-}" = true
+# The initial main branch has no Compose application. Exercise the last
+# tested build in the stack for this one transition, never skip the test.
+baseline=$1
+if [ "$baseline" = "59a0c42494f549be72f0f603bf3586ba4f807e4a" ]; then
+    baseline=3fabdad5b79517cfff64b3b47b3a9593bf7cb1e1
+    git fetch --no-tags --depth=1 origin "$baseline"
+fi
+echo "Restore baseline: $baseline"
 umask 077
 dir=$(mktemp -d)
-git archive "$1" >"$dir/source.tar"
+git archive "$baseline" >"$dir/source.tar"
 tar xf "$dir/source.tar" -C "$dir"
 export RELEASE_TAG="rollback-$GITHUB_RUN_ID"
 prior() {
