@@ -43,6 +43,7 @@ jobs:
       - run: python3 tests/library_ui.py
       - run: python3 tests/reload.py
       - run: python3 tests/slots.py
+      - run: python3 tests/uploads.py
       - run: python3 tests/login.py
       - run: python3 tests/preview.py
       - run: python3 tests/board.py
