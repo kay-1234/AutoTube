@@ -83,7 +83,7 @@ Component({selector:'operation-page',template:`
 <button (click)="run('check',s)">照合</button>
 </article>}}
 <h2>登録済み・確認中の外部予約（模擬）</h2>
-@for(s of info()?.external;track s.id){<p>{{jst(s.publishAt)}}　{{s.bound.data.destination}}　{{names[s.state]}}
+@for(s of info()?.external;track s.id){<p>{{jst(s.publishAt??s.requestedAt)}}　{{s.bound.data.destination}}　{{names[s.state]}}
 <button (click)="date.set(s.date);run()">枠を開く</button></p>} @empty {<p>登録なし</p>}
 `,styles:[`
 :host{display:block;max-width:850px;margin:24px auto;overflow-wrap:anywhere}

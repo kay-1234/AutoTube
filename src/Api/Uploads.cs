@@ -31,6 +31,10 @@ static class Uploads {
             var item=await Item(id,store,db);
             if(item==null) return Results.Conflict();
             var channel=(await store.Channel("space-demo"))!;
+            var ledger=await store.Read<Ledger>("budget:space-demo");
+            var month=store.Now.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM");
+            if(ledger.Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)>=channel.Budget.MonthlyLimit)
+                return Results.Conflict(new {code="budget"});
             return await store.Update<Operations>(Operations.Key,ops=>{
                 var s=ops.Slots[id];
                 if(!Allowed(ops,s,item,store,channel) || input.Destination!=ops.Link?.Destination)
@@ -50,6 +54,7 @@ static class Uploads {
                 } else {
                     s.Offset=size;
                     s.RemoteId="fixture-"+s.Session;
+                    ops.Receiver[id]=new("private",null);
                     s.Processed=true;
                     s.State=input.Outcome=="lost"?"unknown":"private";
                     if(s.State=="private") s.Video=s.RemoteId;
@@ -57,12 +62,12 @@ static class Uploads {
                 return Results.Ok(s);
             });
         });
-        app.MapPost("/slots/{id:guid}/reconciliations",(Guid id)=>store.Update<Operations>(Operations.Key,o=>{
+        app.MapPost("/slots/{id:guid}/reconciliations",(Guid id,Probe probe)=>store.Update<Operations>(Operations.Key,o=>{
+            if(probe.Outcome is not ("ok" or "unavailable")) return Results.BadRequest();
             if(!o.Slots.TryGetValue(id,out var s)) return Results.NotFound();
-            s.Observe(o.Now(store));
-            if(s.State=="unknown" && s.RemoteId!=null) {
-                s.Video=s.RemoteId;
-                s.State="private";
+            if(probe.Outcome=="unavailable" || !o.Observe(s,o.Now(store))) {
+                s.Warning="照合不能・再送保留";
+                return Results.Json(s,statusCode:202);
             }
             return Results.Ok(s);
         }));
