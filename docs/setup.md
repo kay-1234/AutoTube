@@ -77,3 +77,5 @@ OAuthはオフラインアクセスを要求し、認可後のトークンはア
 設定は GET /channels/space-demo?revision=1 で取得（版省略で最新）。PUT /channels/{id} は取得時の revision、新規は 0 を指定。日本時間の3枠、JPY、手動・dryRun、外部接続無効のみ受け付ける。起動後 python3 tests/api.py で検証。
 
 POST /productions に {"key":"新しいUUID","channelId":"space-demo","revision":1} を渡し、GET /productions/{UUID} で確認。同じキーは再利用する。python3 tests/jobs.py docker compose restart worker で同時投入と工程間の再起動を検証。
+
+動画単体の検査は sh tests/render.sh（FFmpeg、libass、libx264、Noto Sans CJK JP、fontconfig、Python 3 と Pillow が必要）。生成先で story.json の字幕だけ直し python3 /app/render.py --captions-only を実行すると図形・音声を再利用する。入力は検証済みfixture限定。
