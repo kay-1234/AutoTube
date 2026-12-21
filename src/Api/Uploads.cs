@@ -33,7 +33,7 @@ static class Uploads {
             var channel=(await store.Channel("space-demo"))!;
             var ledger=await store.Read<Ledger>("budget:space-demo");
             var month=store.Now.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM");
-            if(ledger.Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)>=channel.Budget.MonthlyLimit)
+            if(ledger.Paused || ledger.Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)>=channel.Budget.MonthlyLimit)
                 return Results.Conflict(new {code="budget"});
             return await store.Update<Operations>(Operations.Key,ops=>{
                 var s=ops.Slots[id];

@@ -51,6 +51,7 @@ static class Access {
                     return;
                 }
                 if (session.Role!="admin" && route!="/sessions" &&
+                    !(route.StartsWith("/workspaces/{scope}",StringComparison.Ordinal) && request.RouteValues["scope"]?.ToString()==session.Role && request.Method=="GET") &&
                     !(route=="/channels/{id}" && request.RouteValues["id"]?.ToString()=="limited" && request.Method=="GET")) {
                     ctx.Response.StatusCode=403;
                     return;

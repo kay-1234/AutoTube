@@ -21,7 +21,7 @@ static class ConsoleRoutes {
                 or "/productions/{id:guid}/edits" or "/productions/{id:guid}/repairs"
                 or "/channels/space-demo/drafts" or "/drafts/{draft:guid}/motions") {
                 var ops=await store.Read<Operations>(Operations.Key);
-                if(ops.Stopped) {ctx.Response.StatusCode=409;return;}
+                if(ops.Stopped || (await store.Read<Ledger>("budget:space-demo")).Paused) {ctx.Response.StatusCode=409;return;}
             }
             await next();
         });

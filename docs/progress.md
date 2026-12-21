@@ -147,3 +147,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-26（先行 PR #65）、作業先 feat/at-27。day.py 不正値409から400へ。受信側と認識を別記録。失敗、未到達、消失、照合不能、公開後取消、期限、予算、通信断を検査。3制作で各1公開。publish.py、operations.py、Webビルド・node --test成功。PR #64 CI成功。実機確認前の移行は保留。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/day.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-28。
+
+### AT-28　設定の複製と切替、チャンネル別制作・素材・認可の分離
+
+基点 feat/at-27（先行 PR #66）、作業先 feat/at-28。workspaces.py 404から成功。DB行ロック内で予約とジョブ作成。2設定、停止・予算の独立、limited別範囲拒否、Worker出力隔離、workspace_ui.pyとWebビルド成功。画像 docs/screens/channels-{1280,360}.png。従来の運営画面はspace-demo専用。PR #65 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/workspaces.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-29。
