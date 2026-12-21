@@ -21,6 +21,7 @@ Drafts.Map(app,store,new FixedScript());
 Motions.Map(app,store);
 await Productions.Map(app, db);
 Edits.Map(app,store,db);
+Connections.Map(app,store);
 app.MapPost("/stories/validate", (Story story) => {
     var errors = story.Errors().ToArray();
     return errors.Length == 0 ? Results.Ok(errors) : Results.BadRequest(errors);

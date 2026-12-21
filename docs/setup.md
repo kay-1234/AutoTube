@@ -130,3 +130,5 @@ docker compose -p autotube-check down
 ## 管理者認証
 
 Linux Compose の API 起動時、開発用のランダムキーを /tmp/autotube-auth に生成する。ローカル端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行して管理者キー欄に入力する。表示を共有・記録しない。キーは再起動で更新。セッションは4時間、終了ボタンで破棄。limited は同名範囲の設定参照のみ。/health/ready と静的画面を除きログイン必須。変更時は X-CSRF が必要。監査は GET /audit の直近100件。HTTP のためループバック専用。
+
+疑似OAuthは /channels/space-demo 配下の authorizations → callbacks → connection。demo-jp と demo-alt のみ。state は5分、認可は1時間。refreshes で更新、DELETE connection で解除。clock は隔離した疑似運用時刻だけを秒単位で進める。
