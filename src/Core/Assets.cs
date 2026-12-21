@@ -61,3 +61,8 @@ public class LocalAssets(string root) : IAssets {
         return assets.Select(a => a with {Missing=!File.Exists(Resolve(e,a.Name))}).ToArray();
     }
 }
+
+public static class Fixture {
+    public static Edition Edition(Guid id) => new("space-demo",id,1);
+    public static IAssets Store => new LocalAssets(Environment.GetEnvironmentVariable("MEDIA_ROOT") ?? "/media");
+}

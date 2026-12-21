@@ -25,7 +25,7 @@ sh tests/ready.sh  # 開発DBを一時停止し 200 → 503 → 200 を確認
 docker compose down
 ```
 
-起動時はDBの準備を待ち、マイグレーションを単一プロセスで実行する。停止時はボリュームを保持する。AT-08で http://localhost:8080 の「サンプル生成」から30秒のテスト動画を取得できることを追加確認する。
+起動時はDBの準備を待ち、マイグレーションを単一プロセスで実行する。停止時はボリュームを保持する。サンプルの確認方法は末尾を参照。
 
 ## 実接続に切り替える順番
 
@@ -81,3 +81,9 @@ POST /productions に {"key":"新しいUUID","channelId":"space-demo","revision"
 動画単体の検査は sh tests/render.sh（FFmpeg、libass、libx264、Noto Sans CJK JP、fontconfig、Python 3 と Pillow が必要）。生成先で story.json の字幕だけ直し python3 /app/render.py --captions-only を実行すると図形・音声を再利用する。入力は検証済みfixture限定。
 
 ローカル素材は media ボリューム内の チャンネル/制作UUID/制作版/ に manifest.json とともに保存する。API では読み取り専用。dotnet run --project tests/Assets で隔離と欠損処理を確認する。
+
+## 30秒サンプルを確認する
+
+起動後 http://127.0.0.1:8080 で「サンプル生成」を押す。設定確認、台本検証、書き出しの順に進む。プレーヤーで再生し「字幕を保存」で SRT を取得する。同じブラウザで再読込しても同じ制作を参照する。「別の制作として再生成」で新しい ID を作成する。失敗時は表示された工程の原因を取り除いて「この工程から再試行」を押す。制作中に Worker が停止した場合は docker compose start worker で復帰し、リース満了まで最大5分待つ。
+
+結合検査は事前に Chrome または Chromium と Python の playwright パッケージ（CI は 1.51.0）を用意し、起動後に python3 tests/preview.py を実行する。外部へのページ通信を遮断し、連打、再生、字幕取得、PC・360px幅、疑似失敗応答を検証する。画像は artifacts に出力する。API はローカル開発専用で認証なし。外部公開しない。

@@ -1,7 +1,110 @@
 import '@angular/compiler';
-import {Component, provideZonelessChangeDetection} from '@angular/core';
+import {Component, provideZonelessChangeDetection, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 
-class Studio {}
-Component({selector:'auto-tube', template:'<h1>AutoTube</h1>サンプル専用 · 手動承認'})(Studio);
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error('Request failed');
+  if (response.headers.get('content-type')?.includes('json')) return response.json();
+}
+
+class Studio {
+  stages = ['設定の確認','台本の検証','動画の書き出し','プレビュー'];
+  stage = signal(0);
+  state = signal('idle');
+  id = signal(localStorage.getItem('production'));
+  missing = signal([]);
+  path() { return '/productions/'+this.id(); }
+  ngOnInit() {
+    if (this.id()) this.start('resume');
+  }
+  async start(mode) {
+    if (this.state()==='busy') return;
+    this.state.set('busy');
+    this.missing.set([]);
+    try {
+      if (mode==='new') {
+        this.stage.set(0);
+        this.id.set(crypto.randomUUID());
+        localStorage.setItem('production',this.id());
+      }
+      if (mode==='retry') {
+        await request(this.path()+'/retry',{method:'POST'});
+      } else {
+        await request('/productions',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({key:this.id(),channelId:'space-demo',revision:1})});
+      }
+      for (;;) {
+        const job = await request(this.path());
+        this.stage.set(job.stage);
+        if (job.state==='complete') {
+          const files = await request(this.path()+'/assets');
+          const missing = files.filter(f=>f.missing).map(f=>f.name);
+          if (!files.length) missing.push('manifest.json');
+          this.missing.set(missing);
+          this.state.set(missing.length?'missing':'done');
+          return;
+        }
+        if (job.state==='failed') {
+          this.state.set('failed');
+          return;
+        }
+        await new Promise(resolve=>setTimeout(resolve,800));
+      }
+    } catch {
+      this.state.set('offline');
+    }
+  }
+}
+
+Component({selector:'auto-tube', template:`
+<header><strong>◐　AutoTube</strong><small>ローカル環境　/　投稿なし</small></header>
+<main>
+<section>
+  <label>SPACE DEMO　 /　 01</label>
+  <h1>月を描く30秒の<br>図形テスト</h1>
+  <p>図形が三日月に変わる様子を、日本語字幕とテスト音で確認できます。</p>
+  <dl>
+    <div><dt>映像</dt><dd>1080 × 1920　·　30 秒</dd></div>
+    <div><dt>台本</dt><dd>第 1 版　·　6 シーン</dd></div>
+    <div><dt>公開設定</dt><dd>手動承認　·　dryRun</dd></div>
+    <div><dt>制作費</dt><dd>¥0</dd></div>
+  </dl>
+  <div aria-live="polite">
+    @switch (state()) {
+      @case ('busy') { <progress max="4" [value]="stage()+1"></progress><button disabled>{{stages[stage()]}}中…</button> }
+      @case ('failed') { <p>{{stages[stage()]}}で失敗しました。</p><button (click)="start('retry')">この工程から再試行</button> }
+      @case ('offline') { <p>接続を確認してください。</p><button (click)="start('resume')">再接続</button> }
+      @case ('done') { <a [href]="path()+'/files/video.srt'" download>字幕を保存 ↓　SRT</a> }
+      @case ('missing') { <p>素材が欠損しています。{{missing().join('、')}}</p> }
+      @default { <button (click)="start('new')">サンプル生成</button> }
+    }
+  </div>
+  @if (state()==='done' || state()==='missing') {
+    <button class="again" (click)="start('new')">別の制作として再生成</button>
+  }
+  @if (id()) { <small>制作 ID　{{id()}}</small> }
+</section>
+<aside>
+  @if (state()==='done') {
+    <video controls playsinline [src]="path()+'/files/video.mp4'"></video>
+  } @else {
+    <div class="moon"></div><span>✦</span><b>PREVIEW　 /　 9 : 16</b>
+  }
+</aside>
+</main>`, styles:[`
+:host{display:block;color:#142346;font:16px system-ui;max-width:1020px;margin:auto;padding:0 5%}
+header,dl div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7dfe9;padding:14px 0}
+header{height:46px}strong{font-size:21px}small{display:block;color:#516384;font-size:12px;overflow-wrap:anywhere}
+main{display:flex;align-items:center;justify-content:space-evenly;gap:36px;padding:6vh 0;flex-wrap:wrap}
+section{width:min(390px,100%)}label,b{font:600 12px monospace;letter-spacing:2px;color:#246158}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.3;margin:15px 0}
+p,dt{color:#52617c;line-height:1.8}dl{margin:22px 0 32px}dd{font-weight:600;margin:0}
+button,a{font:600 16px system-ui;display:block;text-decoration:none;box-sizing:border-box;width:100%;background:#12665e;color:white;padding:16px;border:0;border-radius:10px;text-align:center;cursor:pointer}
+button:disabled{cursor:wait}.again{background:none;color:#12665e}progress{width:100%;accent-color:#12665e}
+section small{margin-top:16px}aside{position:relative;width:min(324px,100%);aspect-ratio:9/16;border-radius:23px;overflow:hidden;background:#101b3e;box-shadow:0 16px 40px #18295525}
+video{display:block;width:100%;height:100%}.moon{position:absolute;width:52%;aspect-ratio:1;border-radius:50%;top:23%;left:29%;box-shadow:-37px 23px #ffdf92}
+span,b{position:absolute;color:#a4eaff}span{top:26%;right:20%;font-size:48px}b{bottom:10%;width:100%;text-align:center}
+@media(max-width:720px){main{padding:28px 0}header small{font-size:10px}dl div{padding:8px 0}}
+`]})(Studio);
 bootstrapApplication(Studio, {providers:[provideZonelessChangeDetection()]});

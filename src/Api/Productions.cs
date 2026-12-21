@@ -15,6 +15,21 @@ static class Productions {
               PRIMARY KEY(id,stage))
             """);
         await migrate.ExecuteNonQueryAsync();
+        app.MapGet("/productions/{id:guid}/assets", (Guid id) =>
+            Fixture.Store.List(Fixture.Edition(id)));
+        app.MapGet("/productions/{id:guid}/files/{name}", (Guid id, string name) => {
+            if (name is not ("video.mp4" or "video.srt")) return Results.NotFound();
+            var path = Fixture.Store.Resolve(Fixture.Edition(id),name);
+            if (!File.Exists(path)) return Results.NotFound();
+            return name == "video.mp4" ? Results.File(path,"video/mp4",enableRangeProcessing:true)
+                : Results.File(path,"application/x-subrip","video.srt");
+        });
+        app.MapPost("/productions/{id:guid}/retry", async (Guid id) => {
+            await using var retry = db.Sql("""
+                UPDATE productions SET state='queued' WHERE id=$1 AND state='failed'
+                """,id);
+            return await retry.ExecuteNonQueryAsync()==1 ? Results.Ok() : Results.Conflict();
+        });
         app.MapPost("/productions", async (Order order) => {
             if (order.Key == Guid.Empty || order.ChannelId != "space-demo" || order.Revision != 1)
                 return Results.BadRequest();
