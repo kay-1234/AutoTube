@@ -162,3 +162,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-29（PR #68）。Refs #28。multi.py は他チャンネルの一覧混入から改善。設定時刻、素材ID、認可、承認、台帳、個別停止を選択範囲で照合。別素材送信0件、個別・全体停止、PC・360pxで承認→予約→取消→照合→切替とsecurity.py、operations.py成功。画像 docs/screens/multi-{1280,360}.png。複製先の宛先は疑似demo-alt。元の企画・台本生成はデモ専用。PR #67 CI成功。
 主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-30。
+
+### AT-30　閉域用Composeと旧版への復元演習を追加
+
+基点 fix/channel-operations（先行 PR #69）、作業先 feat/at-30。release.sh の定義不存在から設定検査成功。復元シェルの構文検査成功。空ホスト相当・復元の実行はCIで確認。TLS・実OAuth審査・配布許諾と削除窓口は未確定。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、sh tests/release.sh、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-31。
