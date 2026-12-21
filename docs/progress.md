@@ -1,0 +1,23 @@
+# 開発の引き継ぎ
+
+更新されている作業ブランチを優先する。下記は記録時点の状態。再開時には現在のコミットとPRを確認する。
+
+## 2026-12-20　初回の制作機能
+
+- AT-01〜08は [PR #35](https://github.com/kay-1234/AutoTube/pull/35) から [PR #42](https://github.com/kay-1234/AutoTube/pull/42) に順番に実装済み。記録時はドラフトで未マージ。
+- 実装先端は feat/at-08 の 573756f36e11a3ff54ec4f6d0a5ba32780d3a4b9。先端のPR向けActions成功を確認。テスト用動画の生成まで。実AI生成・公開は未実施。
+- 次の候補は [AT-09](https://github.com/kay-1234/AutoTube/issues/9)。先行する設定の版管理を含む実装ブランチを使う。新着と人気の重複排除、上限到達時の停止と次回時刻をテストする。鍵なしでの固定応答を既定にする。
+- 課金、実投稿、外部アカウント接続は保留。AT-12とAT-14の順序に注意する。
+
+## 記録項目
+
+更新日とAT番号、作業ブランチと基点、PRまたは直前のコミット、実装した内容、実行した検証と未確認事項、費用による保留、次に行う具体的な操作を記す。自分自身のコミットSHAを事前に書く必要はない。秘密情報、未公開素材、非公開チャットへのリンクは書かない。
+
+## 2026-12-20　収集・費用管理の再開
+
+autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認。未保存差分なし。feat/at-09 のみで統合。以降は主担当が .codex/agents の explorer、reviewer と .agents/skills の ecc-tdd-workflow、ecc-api-design、ecc-verification-loop を直接適用。Channels.Map → 設定版 → Productions.Map の経路を調査。収集は制作ジョブ・投稿から独立。各項目は一時 PostgreSQL と .NET 10 API でテスト先行。公開は開発用ループバック限定。実接続・課金・投稿は対象外。CI は各 PR の最新 SHA で再確認する。
+
+### AT-09　新着・人気の検索経路と共有枠を保存
+
+基点 feat/at-08（先行 PR #42）、作業先 feat/at-09。search.py は404から成功。並行4件を統合し、2経路・短尺・3回目で停止・429を確認。レビューでページごとの上限判定とDBロックを確認。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/search.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-10。

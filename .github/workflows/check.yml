@@ -16,6 +16,8 @@ jobs:
       - run: sh tests/ready.sh
       - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint sh worker tests/render.sh
       - run: python3 tests/api.py
+      - run: python3 tools/check_ecc.py
+      - run: python3 tests/search.py
       - run: python3 tests/story.py
       - run: python3 tests/jobs.py docker compose restart worker
       - run: python3 -m pip install playwright==1.51.0
