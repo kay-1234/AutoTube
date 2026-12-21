@@ -4,9 +4,9 @@
 
 ## 開発版を試す
 
-開発ブランチ `feat/at-24` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+開発ブランチ `feat/at-25` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. クローンしたリポジトリで `git switch feat/at-24` を実行する。
+1. クローンしたリポジトリで `git switch feat/at-25` を実行する。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。
@@ -147,3 +147,5 @@ Linux Compose の API 起動時、開発用のランダムキーを /tmp/autotub
 POST /slots に date（日本の暦日 YYYY-MM-DD）を指定する。GET /slots?date=... で確認し、PUT /slots/{id}/production に production（制作UUID）を渡す。設定版変更時は未送信枠を再計算し、期限後は見送る。
 
 POST /slots/{id}/uploads は承認済みの対象に限り outcome=ok、disconnect、lost と destination を受け取る。バイト位置とセッションをローカル模擬保存する。結果不明は同じセッションを /reconciliations で照合する。
+
+POST /slots/{id}/schedules に at（承認済み日時）、outcome（ok、lost）を送る。時刻変更には再承認が必要。取消は cancellations。202 は再送せず reconciliations で模擬側の結果を読み直す。
