@@ -79,3 +79,5 @@ OAuthはオフラインアクセスを要求し、認可後のトークンはア
 POST /productions に {"key":"新しいUUID","channelId":"space-demo","revision":1} を渡し、GET /productions/{UUID} で確認。同じキーは再利用する。python3 tests/jobs.py docker compose restart worker で同時投入と工程間の再起動を検証。
 
 動画単体の検査は sh tests/render.sh（FFmpeg、libass、libx264、Noto Sans CJK JP、fontconfig、Python 3 と Pillow が必要）。生成先で story.json の字幕だけ直し python3 /app/render.py --captions-only を実行すると図形・音声を再利用する。入力は検証済みfixture限定。
+
+ローカル素材は media ボリューム内の チャンネル/制作UUID/制作版/ に manifest.json とともに保存する。API では読み取り専用。dotnet run --project tests/Assets で隔離と欠損処理を確認する。

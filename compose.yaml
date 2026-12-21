@@ -17,7 +17,7 @@ services:
   api:
     build: {context: ., target: api}
     ports: ["127.0.0.1:8080:8080"]
-    volumes: [keys:/keys:ro]
+    volumes: [keys:/keys:ro, media:/media:ro]
     depends_on:
       db: {condition: service_healthy}
     healthcheck:
@@ -26,9 +26,10 @@ services:
       retries: 20
   worker:
     build: {context: ., target: worker}
-    volumes: [keys:/keys:ro]
+    volumes: [keys:/keys:ro, media:/media]
     depends_on:
       api: {condition: service_healthy}
 volumes:
   keys:
   database:
+  media:
