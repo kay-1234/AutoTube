@@ -2,9 +2,9 @@
 
 ## 開発版を試す
 
-試す対象の PR の最新コミットを使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
+通常は `main` を使用する。Linux コンテナ対応の Docker Engine と Compose v2.24 以上を用意する。初回ビルドには依存取得の通信が必要。生成は自作図形・テスト音、収集と OAuth は固定応答のみ。外部キー不要で dryRun・手動承認。実投稿は行わない。
 
-1. 初回は `git clone https://github.com/kay-1234/AutoTube.git` の後に `cd AutoTube`。既存の作業があれば別の空ディレクトリにクローンする。対象の PR 番号を `N` に設定し、`git fetch origin "refs/pull/$N/head"` → `git switch --detach FETCH_HEAD` の順で実行する。`git rev-parse HEAD` と PR の先端 SHA が一致することを確認。すでに一致する場合は切替不要。
+1. 初回は `git clone https://github.com/kay-1234/AutoTube.git` の後に `cd AutoTube`。既存の作業があれば別の空ディレクトリにクローンする。`git rev-parse HEAD` で起動するコミットを記録する。未統合の変更を試す場合だけ、対象の PR 番号を `N` に設定し、`git fetch origin "refs/pull/$N/head"` → `git switch --detach FETCH_HEAD` の順で実行する。`git rev-parse HEAD` と PR の先端 SHA が一致することを確認。すでに一致する場合は切替不要。
 2. `docker compose up --build -d --wait` で起動し、http://127.0.0.1:8080/health/ready の HTTP 200 を確認する。
 3. 自分だけが見られる端末で `docker compose exec -T api cat /tmp/autotube-auth/admin` を実行する。出力はログやチャットに貼らない。
 4. http://127.0.0.1:8080/ の「管理者キー」に入力し「ログイン」を押す。API が再起動するとキーとセッションは無効になる。画面を再読み込みし、手順3からやり直す。
@@ -63,7 +63,7 @@ flowchart LR
 Python 3.10以上とGitで設計サンプルを検査できる。APIキー、Docker、課金は不要。
 
 ```sh
-# 手順1で対象PRの先端を取得した作業ツリーで実行
+# 手順1で取得した作業ツリーで実行
 python3 tools/check.py
 python3 tools/check_ecc.py
 ```
