@@ -152,3 +152,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-27（先行 PR #66）、作業先 feat/at-28。workspaces.py 404から成功。DB行ロック内で予約とジョブ作成。2設定、停止・予算の独立、limited別範囲拒否、Worker出力隔離、workspace_ui.pyとWebビルド成功。画像 docs/screens/channels-{1280,360}.png。従来の運営画面はspace-demo専用。PR #65 CI成功。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/workspaces.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-29。
+
+### AT-29　非公開バケットをローカルで模擬し期限付き取得と復元を検査
+
+基点 feat/at-28（先行 PR #67）、作業先 feat/at-29。objects.py 404から成功。tests/Assets で2方式の保存・複製復元ハッシュ・期限検査、URLの署名・範囲・時計を検証。Compose設定成功。実R2、物理削除なし。PR #66 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/objects.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-28運営画面追補→AT-30。

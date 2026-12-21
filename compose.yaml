@@ -15,6 +15,7 @@ services:
       interval: 2s
       retries: 30
   api:
+    environment: {MEDIA_BACKEND: "${MEDIA_BACKEND:-local}"}
     build: {context: ., target: api}
     ports: ["127.0.0.1:8080:8080"]
     volumes: [keys:/keys:ro, media:/media:ro]
@@ -25,6 +26,7 @@ services:
       interval: 3s
       retries: 20
   worker:
+    environment: {MEDIA_BACKEND: "${MEDIA_BACKEND:-local}"}
     build: {context: ., target: worker}
     volumes: [keys:/keys:ro, media:/media]
     depends_on:

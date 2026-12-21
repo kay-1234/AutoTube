@@ -64,5 +64,7 @@ public class LocalAssets(string root) : IAssets {
 
 public static class Fixture {
     public static Edition Edition(Guid id) => new("space-demo",id,1);
-    public static IAssets Store => new LocalAssets(Environment.GetEnvironmentVariable("MEDIA_ROOT") ?? "/media");
+    static string Root => Environment.GetEnvironmentVariable("MEDIA_ROOT") ?? "/media";
+    public static IAssets Store => Environment.GetEnvironmentVariable("MEDIA_BACKEND")=="private"
+        ? new PrivateObjects(Root,TimeProvider.System) : new LocalAssets(Root);
 }

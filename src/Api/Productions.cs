@@ -30,6 +30,7 @@ static class Productions {
             if (name is not ("video.mp4" or "video.srt")) return Results.NotFound();
             var current=await Current(db,id);
             if(version<1 || version>current.Version) return Results.NotFound();
+            if(!Fixture.Store.List(current with {Version=version??current.Version}).Any(a=>a.Name==name && !a.Missing)) return Results.NotFound();
             var path = Fixture.Store.Resolve(current with {Version=version??current.Version},name);
             if (!File.Exists(path)) return Results.NotFound();
             return name == "video.mp4" ? Results.File(path,"video/mp4",enableRangeProcessing:true)
