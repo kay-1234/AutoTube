@@ -34,7 +34,7 @@ static class Topics {
                 System.Text.Encoding.UTF8.GetBytes(item.Term)));
             topics.Add(new("rss-"+hash,"rss",item.Term,item.Link,item.ObservedAt,c.Genre));
         }
-        topics.AddRange(await store.Read<List<Topic>>($"x:{c.Id}:{c.Revision}"));
+        topics.AddRange((await store.Read<Ledger>("budget:"+c.Id)).XTopics.Where(t=>t.Id.StartsWith($"x-{c.Revision}-")));
         return topics.Where(t=>t.Genre==c.Genre && Allowed(c,t.Term) && t.At>store.Now.AddHours(-24))
             .OrderByDescending(t=>t.At).DistinctBy(t=>t.Id)
             .Select(t=>t with {Last=board.Decisions.GetValueOrDefault(t.Id)?.LastOrDefault()?.Choice})
