@@ -14,6 +14,7 @@ def api(path, data=None, status=200, method=None):
             return json.load(r)
     except HTTPError as e:
         assert e.code == status, (e.code, status)
+        return json.load(e) if e.headers.get_content_type() == "application/json" else None
 
 
 if __name__ == "__main__":

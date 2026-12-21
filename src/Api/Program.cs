@@ -6,6 +6,10 @@ var app = builder.Build();
 await using var db = NpgsqlDataSource.Create(Database.Connection);
 await Channels.Map(app, db);
 await Productions.Map(app, db);
+app.MapPost("/stories/validate", (Story story) => {
+    var errors = story.Errors().ToArray();
+    return errors.Length == 0 ? Results.Ok(errors) : Results.BadRequest(errors);
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/health/ready", async () => {
