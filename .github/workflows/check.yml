@@ -1,0 +1,69 @@
+name: fixture
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 dir --redact=100 /repo
+      - run: python3 tools/check.py
+      - run: docker compose up --build -d --wait
+      - run: sh tests/ready.sh
+      - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint sh worker tests/render.sh
+      - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 worker tests/images.py
+      - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 worker tests/speech.py
+      - run: python3 tests/security.py
+      - run: python3 tests/api.py
+      - run: python3 tools/check_ecc.py
+      - run: python3 tests/search.py
+      - run: python3 tests/views.py
+      - name: Test observation retention in an isolated schema
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm --network "container:$api" --volumes-from "$api:ro" \
+            -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /repo/tests/Retention
+      - run: python3 tests/rss.py
+      - run: python3 tests/topics.py
+      - run: python3 tests/budget.py
+      - run: python3 tests/xfixture.py
+      - run: python3 tests/drafts.py
+      - run: python3 tests/motion.py
+      - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 worker tests/media_check.py
+      - run: python3 tests/quality.py
+      - run: python3 tests/story.py
+      - run: python3 tests/jobs.py docker compose restart worker
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 tests/oauth.py
+      - run: python3 tests/library.py
+      - run: python3 tests/library_ui.py
+      - run: python3 tests/reload.py
+      - run: python3 tests/slots.py
+      - run: python3 tests/uploads.py
+      - run: python3 tests/publish.py
+      - run: python3 tests/operations.py
+      - run: python3 tests/login.py
+      - run: python3 tests/preview.py
+      - run: python3 tests/board.py
+      - run: python3 tests/day.py
+      - run: python3 tests/workspaces.py
+      - run: python3 tests/workspace_ui.py
+      - run: python3 tests/objects.py
+      - run: python3 tests/multi.py
+      - run: python3 tests/automation.py
+      - run: python3 tests/analytics.py
+      - run: python3 tests/comparison.py
+      - run: python3 tests/experiment.py
+      - run: python3 tests/sample.py
+      - run: docker run --rm --network host -v "$PWD/tests:/tests" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /tests/Smoke
+      - run: docker run --rm -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /repo/tests/Assets
+      - run: sh tests/release.sh
+      - if: github.event_name == 'pull_request'
+        run: sh tests/restore.sh "${{ github.event.pull_request.base.sha }}"
+      - if: always()
+        run: docker compose down

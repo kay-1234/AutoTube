@@ -20,6 +20,8 @@
 
 ## 構成案
 
+以下は将来の実接続を含む設計案。現在の[開発版の構成](../README.md)は PostgreSQL に Npgsql で接続し、外部処理をローカルの模擬応答に限定する。[実装と保留の一覧](implementation.md)で範囲を確認できる。
+
 ```mermaid
 flowchart TD
   UI["Angular 管理画面"] --> API["ASP.NET Core API"]

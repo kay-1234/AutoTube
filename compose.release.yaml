@@ -1,0 +1,12 @@
+services:
+  api:
+    image: autotube-api:${RELEASE_TAG:-fixture}
+    pull_policy: never
+    restart: unless-stopped
+  worker:
+    image: autotube-worker:${RELEASE_TAG:-fixture}
+    pull_policy: never
+    restart: unless-stopped
+networks:
+  default:
+    internal: true

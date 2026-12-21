@@ -1,0 +1,8 @@
+**
+!src/
+!src/**
+!examples/
+!examples/**
+**/node_modules
+**/bin
+**/obj
