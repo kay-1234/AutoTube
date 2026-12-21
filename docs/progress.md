@@ -137,3 +137,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-24（先行 PR #63）、作業先 feat/at-25。PR #62・#63 CI成功。未保存5ファイルを回収。publish.py の404、消失時409→202。版・認可・処理・未来時刻・再承認を照合。予約変更、公開1回、取消保留、期限超過、消失時の登録1回を検証。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/publish.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-26。
+
+### AT-26　本日の運営で手動承認・模擬予約・取消と緊急停止を操作
+
+基点 feat/at-25（先行 PR #64）、作業先 feat/at-26。operations.py の404と操作待ち失敗から成功。停止中の新規制作・予約拒否と既存予約表示を確認。Chromiumで承認から取消照合、幅360pxの横溢れ検査、Webビルドとnode --test成功。画像 docs/screens/operations-{1280,360}.png。保留照合の追補は次。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/operations.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-27。

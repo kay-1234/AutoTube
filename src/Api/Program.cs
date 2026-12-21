@@ -33,6 +33,7 @@ app.MapPost("/stories/validate", (Story story) => {
 app.UseDefaultFiles();
 app.UseStaticFiles();
 await Access.Map(app,db);
+ConsoleRoutes.Map(app,store);
 app.MapGet("/health/ready", async () => {
     try {
         await using var probe = db.CreateCommand("SELECT 1");
