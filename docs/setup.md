@@ -105,3 +105,5 @@ POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱
 「企画候補」→「収集サンプルを表示」で新着・人気の検索、12万→15万の2点観測、固定RSSを投入する。space-demo と JP のテストデータが更新される。時刻は日本時間。
 
 企画候補で YouTube「月」を採用し、POST /channels/space-demo/drafts に job（新しいUUID）、topic（yt-moon）、scenario（normal）を渡す。検証済みの固定出典だけを扱い、検証成功後も review に留める。検査は search.py → rss.py → topics.py → drafts.py の順。
+
+POST /drafts/{job}/motions に mode（still、intro、full）と timeout（模擬応答消失）を指定。GET /drafts/{job}/motions/{task} で1時間以内に描画指示を取得。不明時は confirmFallback として残し、再送しない。
