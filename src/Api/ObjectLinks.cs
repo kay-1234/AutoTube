@@ -13,7 +13,7 @@ static class ObjectLinks {
             await using var cmd=db.Sql("SELECT stage FROM productions WHERE id=$1 AND channel=$2 AND state='complete'",id,scope);
             if(await cmd.ExecuteScalarAsync() is not int stage) return Results.NotFound();
             var version=stage==4?2:1;
-            var ops=await store.Read<Operations>(Operations.Key);
+            var ops=await store.Read<Operations>("operations:"+scope);
             var until=ops.Now(store).AddSeconds(input.Seconds).ToUnixTimeSeconds();
             var wall=store.Now.AddSeconds(input.Seconds).ToUnixTimeSeconds();
             var path=$"/workspaces/{scope}/jobs/{id}/objects/{version}/{input.Name}/{wall}";
@@ -22,7 +22,7 @@ static class ObjectLinks {
         });
         app.MapGet(root+"/objects/{version:int}/{name}/{wall:long}",async
             (string scope,Guid id,int version,string name,long wall,long until,string signature,HttpContext ctx)=>{
-            var ops=await store.Read<Operations>(Operations.Key);
+            var ops=await store.Read<Operations>("operations:"+scope);
             var role=((Session)ctx.Items["session"]!).Role;
             var expected=Convert.ToHexString(Sign(ctx.Request.Path,until,role));
             if(until<=ops.Now(store).ToUnixTimeSeconds() || wall<=store.Now.ToUnixTimeSeconds() ||
