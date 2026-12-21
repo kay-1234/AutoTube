@@ -51,3 +51,8 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-12（PR #49）。tests/preview.py の先頭ボタン選択が企画候補に変わったため生成ボタンを名前で指定。実Worker・Chromiumで連打、再生、SRT、board.py 成功。既存ブランチは変更しない。
 主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は 履歴清掃。
+
+### 2026-12-20 AT-10 未参照動画の観測履歴を起動時と毎時に清掃 （fix/observation-retention）
+
+基点 fix/preview-selector（PR #50）。Refs #10。PGHOST=127.0.0.1 dotnet run --project tests/Retention を隔離スキーマで実行。未参照の残存失敗から、固定時計で30日境界・期限超過・同時更新・再実行・他領域保持が成功。views.py、topics.py 成功。1時間の実時間経過は未確認。
+主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は 出典別表示の検証と日本時間表記。

@@ -3,8 +3,9 @@ record Growth(Observation Observation,long? Delta,double? Seconds,string Status)
 
 class History {
     public List<Observation> Samples {get;set;}=[];
+    public void Prune(DateTimeOffset now)=>Samples.RemoveAll(s=>s.ObservedAt<now.AddDays(-30));
     public Growth[] Read(DateTimeOffset now) {
-        Samples.RemoveAll(s=>s.ObservedAt<now.AddDays(-30));
+        Prune(now);
         Observation? previous=null;
         var rows=new List<Growth>();
         foreach (var s in Samples.OrderBy(s=>s.ObservedAt)) {

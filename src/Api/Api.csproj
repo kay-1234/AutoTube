@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/Core.csproj" />
+    <InternalsVisibleTo Include="Retention" />
   </ItemGroup>
 </Project>

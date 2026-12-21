@@ -19,6 +19,11 @@ jobs:
       - run: python3 tools/check_ecc.py
       - run: python3 tests/search.py
       - run: python3 tests/views.py
+      - name: Test observation retention in an isolated schema
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm --network "container:$api" --volumes-from "$api:ro" \
+            -v "$PWD:/repo" mcr.microsoft.com/dotnet/sdk:10.0.102 dotnet run --project /repo/tests/Retention
       - run: python3 tests/rss.py
       - run: python3 tests/topics.py
       - run: python3 tests/budget.py
