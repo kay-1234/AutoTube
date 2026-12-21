@@ -177,3 +177,8 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 
 基点 feat/at-31（先行 PR #71）、作業先 feat/at-32。PR #70・71 CI成功。中断時の404から再開。ECC主担当が認可境界、訂正・未確定・ゼロ・別チャンネル・再連携を検証。JST一日単位の明示同期限定。画面は次。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/analytics.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-33。
+
+### AT-33　日別実績と内部原価を比較する画面
+
+基点 feat/at-32（先行 PR #72）、作業先 feat/at-33。主担当がECCの調査・API設計・E2E・認可と台帳をレビュー。JST経過日単位、公開当日の長さは異なる。PCと360pxで同意・同期・時刻・形式・秒数・欠測・解除を確認、docs/screens/compare-*に保存。台帳未登録分は未確定。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/comparison.py、npm run build、node --test、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-34。
