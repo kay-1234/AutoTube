@@ -73,3 +73,5 @@ OAuthはオフラインアクセスを要求し、認可後のトークンはア
 - [認可](https://developers.google.com/youtube/data/guides/authentication) · [OAuthの期限](https://developers.google.com/identity/protocols/oauth2) · [開発者ポリシー](https://developers.google.com/youtube/terms/developer-policies) · [指標の扱い](https://developers.google.com/youtube/terms/developer-policies-guide)
 - [収益化](https://support.google.com/youtube/answer/1311392?hl=ja) · [合成メディア開示](https://support.google.com/youtube/answer/14328491?hl=ja) · [Google Trends](https://support.google.com/trends/answer/3076011?hl=ja)
 - [OpenAI](https://developers.openai.com/api/docs/pricing) · [Runway](https://docs.dev.runwayml.com/guides/pricing/) · [X](https://docs.x.com/x-api/getting-started/pricing) · [Lightsail](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html) · [R2](https://developers.cloudflare.com/r2/pricing/)
+
+設定は GET /channels/space-demo?revision=1 で取得（版省略で最新）。PUT /channels/{id} は取得時の revision、新規は 0 を指定。日本時間の3枠、JPY、手動・dryRun、外部接続無効のみ受け付ける。起動後 python3 tests/api.py で検証。
