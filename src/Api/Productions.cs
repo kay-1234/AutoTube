@@ -3,6 +3,11 @@ using Npgsql;
 record Order(Guid Key, string ChannelId, int Revision);
 
 static class Productions {
+    public static async Task<Edition> Current(NpgsqlDataSource db,Guid id) {
+        await using var cmd=db.Sql("SELECT stage FROM productions WHERE id=$1",id);
+        return Fixture.Edition(id) with {Version=await cmd.ExecuteScalarAsync() is 4 ? 2 : 1};
+    }
+
     public static async Task Map(WebApplication app, NpgsqlDataSource db) {
         await using var migrate = db.CreateCommand("""
             CREATE TABLE IF NOT EXISTS productions(
@@ -10,16 +15,19 @@ static class Productions {
               FOREIGN KEY(channel,revision) REFERENCES channels(id,revision),
               stage int NOT NULL DEFAULT 0, state text NOT NULL DEFAULT 'queued',
               lease timestamptz, run uuid, attempts int NOT NULL DEFAULT 0);
+            ALTER TABLE productions ADD COLUMN IF NOT EXISTS recipe jsonb;
+            ALTER TABLE productions ADD COLUMN IF NOT EXISTS evidence jsonb;
+            CREATE UNIQUE INDEX IF NOT EXISTS single_angle ON productions(channel,(recipe->'plan'->>'angle')) WHERE recipe IS NOT NULL;
             CREATE TABLE IF NOT EXISTS steps(
               id uuid REFERENCES productions, stage int, run uuid, finished timestamptz,
               PRIMARY KEY(id,stage))
             """);
         await migrate.ExecuteNonQueryAsync();
-        app.MapGet("/productions/{id:guid}/assets", (Guid id) =>
-            Fixture.Store.List(Fixture.Edition(id)));
-        app.MapGet("/productions/{id:guid}/files/{name}", (Guid id, string name) => {
+        app.MapGet("/productions/{id:guid}/assets", async (Guid id) =>
+            Fixture.Store.List(await Current(db,id)));
+        app.MapGet("/productions/{id:guid}/files/{name}", async (Guid id, string name) => {
             if (name is not ("video.mp4" or "video.srt")) return Results.NotFound();
-            var path = Fixture.Store.Resolve(Fixture.Edition(id),name);
+            var path = Fixture.Store.Resolve(await Current(db,id),name);
             if (!File.Exists(path)) return Results.NotFound();
             return name == "video.mp4" ? Results.File(path,"video/mp4",enableRangeProcessing:true)
                 : Results.File(path,"application/x-subrip","video.srt");

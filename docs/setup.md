@@ -109,3 +109,20 @@ POST /channels/{id}/x-fixtures は tests/xfixture.py の模擬要求だけを扱
 POST /drafts/{job}/motions に mode（still、intro、full）と timeout（模擬応答消失）を指定。GET /drafts/{job}/motions/{task} で1時間以内に描画指示を取得。不明時は confirmFallback として残し、再送しない。
 
 Worker の speech.py は文字ごとの自作テスト音で発話を模擬する。story.json の dictionary と lineWidth（上限12）を参照し、尺超過時は timing.json に短縮候補を返す。人声・音声サービスは使わない。
+
+## 台本から承認待ちまでのローカル検査
+
+外部接続のない専用テスト環境でのみ実行する。開発データと分けるため、別の空の Compose プロジェクトと空いている 8080 番を使う。CI はテスト専用の新しい DB を使う。次の手順は同じ企画を再投入すると重複判定になる。
+
+```sh
+docker compose -p autotube-check up --build -d --wait
+python3 tests/search.py
+python3 tests/rss.py
+python3 tests/quality.py
+docker compose -p autotube-check down
+```
+
+1. YouTube の月の図形サンプルを手動採用扱いにし、固定台本を検査する。未知の出典や自由入力から台本は生成しない。
+2. 描画タスク取得後 POST /productions/{task}/edits に sourceVerified、rightsKnown、disclosed の真偽値を送る。missingAudio は試験用の任意項目。シーン数と音声の模擬費用を予約・記録し、Worker が plan.json、静止画、テスト音、字幕、動画、検査結果を同じ版に保管する。
+3. 完了後 GET /productions/{task}/quality で判定する。出典・利用条件・合成表示は手動確認値。PUT で確認値だけを更新できる。音声トラック欠落時は POST /productions/{task}/repairs に {"stage":"speech"} を送ると、保存済みのミックス音と映像を再利用して第2版を作る。音源自体が欠損・破損した場合は復旧できない。
+4. 合格時も awaitingApproval、publishable=false のまま。重複検査は同一チャンネルの切り口完全一致。映像の知覚的な類似判定は行わない。

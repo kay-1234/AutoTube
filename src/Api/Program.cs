@@ -18,6 +18,7 @@ XFixtures.Map(app,store);
 Drafts.Map(app,store,new FixedScript());
 Motions.Map(app,store);
 await Productions.Map(app, db);
+Edits.Map(app,store,db);
 app.MapPost("/stories/validate", (Story story) => {
     var errors = story.Errors().ToArray();
     return errors.Length == 0 ? Results.Ok(errors) : Results.BadRequest(errors);
