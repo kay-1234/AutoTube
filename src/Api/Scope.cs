@@ -9,6 +9,14 @@ static class Scope {
         app.Use(async (ctx,next)=>{
             var route=(ctx.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText??"";
             var id=ctx.Request.Query["workspace"].FirstOrDefault()??"space-demo";
+            // Script-backed edits and the original sample endpoint use space-demo only.
+            // Other channels submit jobs via /workspaces/{scope}/jobs.
+            if(id!="space-demo" && (route is "/productions" or "/productions/{id:guid}/edits"
+                or "/channels/space-demo/drafts" or "/drafts/{draft:guid}/motions"
+                or "/drafts/{draft:guid}/motions/{task:guid}")) {
+                ctx.Response.StatusCode=409;
+                return;
+            }
             if(!route.StartsWith("/analytics") && !route.StartsWith("/automation") && !route.StartsWith("/slots") && !route.StartsWith("/productions") &&
                 !route.StartsWith("/operations") && !route.StartsWith(Operations.Root+"/") &&
                 route!="/library") {await next();return;}
