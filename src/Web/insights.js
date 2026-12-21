@@ -3,7 +3,7 @@ import {call} from './library.js';
 
 export class Insights {
   ids=signal([]); scope=signal('space-demo'); data=signal(null); busy=signal(false); error=signal('');
-  day=signal(''); mode=signal(''); hour=signal(''); seconds=signal(''); elapsed=signal(0);
+  day=signal(''); mode=signal(''); hour=signal(''); seconds=signal(''); elapsed=signal(1);
   labels={still:'静止画',intro:'冒頭動画',full:'全編動画'};
   jst(value,n=0){return new Date(Date.parse(value)+32400000+n*86400000).toISOString().slice(0,16).replace('T',' ');}
   async ngOnInit(){await this.load();}
@@ -18,16 +18,20 @@ export class Insights {
       this.ids.set(await call('/workspaces'));
       const data=await get('comparisons');
       this.data.set(data);
-      if(!this.day())this.day.set(this.jst(data.now).slice(0,10));
+      if(!this.day())this.day.set(this.jst(data.now,-1).slice(0,10));
     }catch{this.error.set('本日の運営で疑似連携し、観測日と同意を確認してください。');}
     finally{this.busy.set(false);}
   }
   rows=computed(()=> (this.data()?.videos||[]).map(v=>{
     const time=this.jst(v.publishAt).slice(11);
-    const day=this.jst(v.publishAt,this.elapsed()).slice(0,10);
+    const n=this.elapsed();
+    const day=this.jst(v.publishAt,Number.isInteger(n) && n>=1 && n<=365?n:0).slice(0,10);
     const m=v.observations.find(x=>x.day===day);
     const reason=this.hour() && time!==this.hour()?'投稿時刻':this.mode() && v.mode!==this.mode()?'冒頭形式':
-      this.seconds()!=='' && v.seconds!==Number(this.seconds())?'生成秒数':!m?'欠測':m.engagedViews===null?'未確定':'';
+      this.seconds()!=='' && v.seconds!==Number(this.seconds())?'生成秒数':n===0?'公開当日':
+      !Number.isInteger(n)||n<1||n>365?'経過日が範囲外':
+      day>=this.jst(this.data().now).slice(0,10)?'期間未終了':
+      !m?'欠測':this.jst(m.retrieved).slice(0,10)<=day?'終日分の再取得待ち':m.engagedViews===null?'未確定':'';
     return {...v,time,day,m,reason};
   }));
   times=computed(()=>[...new Set(this.rows().map(v=>v.time))].sort());
@@ -35,7 +39,7 @@ export class Insights {
 }
 Component({selector:'insight-page',template:`
 <h1 [attr.aria-busy]="busy()">実績比較</h1>
-<p>模擬データ · 日本時間　公開当日は投稿時刻により観測時間が異なります。</p>
+<p>模擬データ · 日本時間　公開翌日を1日目とし、各動画の同じ経過日の0時から翌0時まで（JST・24時間）を比較します。公開当日、進行中の日、日中の取得値は除外します。</p>
 <fieldset [disabled]="busy()">
 <label>チャンネル<select (change)="load('', $event.target.value)">@for(id of ids();track id){<option [selected]="scope()===id">{{id}}</option>}</select></label>
 <label>観測日<input type="date" [value]="day()" (change)="day.set($event.target.value)"></label>
@@ -44,7 +48,7 @@ Component({selector:'insight-page',template:`
 </fieldset>
 @if(error()){<p role="alert">{{error()}}</p>}
 <fieldset>
-<label>経過日（公開日＝0）<input type="number" min="0" max="365" value="0" (input)="elapsed.set(+$event.target.value)"></label>
+<label>経過日（翌日＝1）<input type="number" min="1" max="365" value="1" (input)="elapsed.set(+$event.target.value)"></label>
 <label>投稿時刻<select (change)="hour.set($event.target.value)"><option value="">すべて</option>
 @for(t of times();track t){<option>{{t}}</option>}</select></label>
 <label>冒頭形式<select (change)="mode.set($event.target.value)"><option value="">すべて</option><option value="still">静止画</option><option value="intro">冒頭動画</option><option value="full">全編動画</option></select></label>

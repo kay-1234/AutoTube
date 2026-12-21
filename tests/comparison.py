@@ -24,7 +24,9 @@ def test(p,width):
         p.get_by_role("button",name=name,exact=True).click()
         p.locator('insight-page h1[aria-busy=false]').wait_for()
     click("読取に同意")
+    p.get_by_label("観測日").fill(first.isoformat())
     click("模擬同期")
+    expect(p.locator("article").first).to_contain_text("エンゲージビュー")
     expect(p.locator("article").first).to_contain_text("内部原価")
     p.get_by_label("投稿時刻").select_option("07:00")
     expect(p.get_by_text("除外・投稿時刻").first).to_be_visible()
@@ -35,12 +37,27 @@ def test(p,width):
     p.get_by_label("冒頭形式").select_option("full")
     expect(p.get_by_text("除外・冒頭形式").first).to_be_visible()
     p.get_by_label("冒頭形式").select_option("")
-    p.get_by_label("経過日").fill("99")
+    p.get_by_label("経過日").fill("2")
     expect(p.get_by_text("除外・欠測").first).to_be_visible()
     p.get_by_label("経過日").fill("0")
+    expect(p.get_by_text("除外・公開当日").first).to_be_visible()
+    p.get_by_label("経過日").fill("365")
+    expect(p.get_by_text("除外・期間未終了").first).to_be_visible()
+    p.get_by_label("経過日").fill("1")
     click("同意解除")
 
 if __name__=="__main__":
+    from oauth import advance,link
+    from slots import day
+    from datetime import datetime,timedelta,timezone
+    latest=max(datetime.fromisoformat(v["publishAt"]) for v in api("/analytics/comparisons")["videos"])
+    first=latest.astimezone(timezone(timedelta(hours=9))).date()+timedelta(days=1)
+    if day(0)<=(first+timedelta(days=1)).isoformat():
+        advance(259200)
+    link()
+    api("/analytics/consents",dict(read=True))
+    api("/analytics/sync",dict(day=first.isoformat(),mode="updated"))
+    api("/analytics/consents",dict(read=False))
     rows=api("/analytics/comparisons")
     assert len(rows["videos"])>=3
     assert not api("/analytics/comparisons?workspace=limited")["videos"]
