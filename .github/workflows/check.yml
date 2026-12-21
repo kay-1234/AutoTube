@@ -15,6 +15,7 @@ jobs:
       - run: docker compose up --build -d --wait
       - run: sh tests/ready.sh
       - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint sh worker tests/render.sh
+      - run: docker compose run --no-deps --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 worker tests/images.py
       - run: python3 tests/api.py
       - run: python3 tools/check_ecc.py
       - run: python3 tests/search.py

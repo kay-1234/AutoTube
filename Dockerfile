@@ -21,6 +21,6 @@ ENTRYPOINT ["dotnet","Api.dll"]
 
 FROM runtime AS worker
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk python3-pil fontconfig && rm -rf /var/lib/apt/lists/*
-COPY src/Worker/render.py .
+COPY src/Worker/*.py ./
 COPY --from=build /worker .
 ENTRYPOINT ["dotnet","Worker.dll"]
