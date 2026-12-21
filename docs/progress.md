@@ -21,3 +21,8 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-08（先行 PR #42）、作業先 feat/at-09。search.py は404から成功。並行4件を統合し、2経路・短尺・3回目で停止・429を確認。レビューでページごとの上限判定とDBロックを確認。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/search.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-10。
+
+### AT-10　再生数の観測履歴と実測差分を記録
+
+基点 feat/at-09（先行 PR #44）、作業先 feat/at-10。views.py は404から成功。12万→15万の63分差、初回、訂正、欠測、非公開、期限を確認。レビューで同時刻の上書きと非公開後の比較リセットを確認。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/views.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-11。

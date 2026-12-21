@@ -91,3 +91,5 @@ POST /productions に {"key":"新しいUUID","channelId":"space-demo","revision"
 ## 鍵不要の収集 fixture
 
 POST /channels/space-demo/searches に {"region":"JP","term":"月","since":"2026-01-01T00:00:00Z","until":"2026-02-01T00:00:00Z"} を送る。期間は開始含む、終了含まず。検索結果は経路別に取得し、180秒以下は短尺候補とする。Shorts の確定判定はしない。API 環境変数 SearchLimit（既定3ページ）と SearchMinutes（既定60分）は全チャンネル共有。部分取得は limited、枠切れは429と nextAt。同じ条件は次回までキャッシュ。開発専用の固定データで、認証なし。検査は初期状態のテスト用DBで行う。
+
+GET /videos/{動画ID}/observations は直近30日の履歴。POST は observedAt（UTC）、viewCount（欠測時null）、hidden（非公開）を指定する。同時刻は訂正扱い。読み書き時に期限切れを削除する。
