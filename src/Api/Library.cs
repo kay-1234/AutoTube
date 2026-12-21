@@ -3,7 +3,7 @@ using System.Text.Json;
 using Npgsql;
 
 record DecisionInput(int Edition,string Title,string Description,string Destination,DateTimeOffset At,
-    string Visibility,bool? Kids,bool? Disclosed,string Action,string Reason);
+    string Visibility,bool? Kids,bool? Disclosed,string Action,string Reason,Guid? ExpectedGrant=null);
 record Approval(DecisionInput Data,string Fingerprint,Guid? Grant,DateTimeOffset Recorded,string Actor);
 record LibraryItem(Guid Id,int Edition,string Title,bool Ready,string Fingerprint,string State);
 partial class Operations {
@@ -49,17 +49,22 @@ static class Library {
         app.MapGet("/library",async (string? q,int? offset)=>{
             var ops=await store.Read<Operations>(Operations.Key);
             var result=new List<object>();
+            var matching=ops.History.Where(x=>x.Value.LastOrDefault()?.Data.Title
+                .Contains(q??"",StringComparison.OrdinalIgnoreCase)==true).Select(x=>x.Key).ToArray();
             await using var cmd=db.Sql("""
-                SELECT id FROM productions WHERE channel='space-demo' AND
-                  strpos(lower(id::text||coalesce(recipe->'plan'->'story'->>'title','図形サンプル')),lower($1))>0
+                SELECT id FROM productions WHERE channel='space-demo' AND (id=ANY($3) OR
+                  strpos(lower(id::text||coalesce(recipe->'plan'->'story'->>'title','図形サンプル')),lower($1))>0)
                 ORDER BY (recipe IS NOT NULL) DESC,id LIMIT 50 OFFSET $2
-                """,q??"",Math.Max(0,offset??0));
+                """,q??"",Math.Max(0,offset??0),matching);
             await using var rows=await cmd.ExecuteReaderAsync();
             while(await rows.ReadAsync()) {
                 var item=await Find(db,rows.GetGuid(0));
                 if(item==null) continue;
-                result.Add(new {item.Id,item.Title,item.Edition,item.State,item.Ready,
-                    approved=ops.Current(item,store)!=null,last=ops.History.GetValueOrDefault(item.Id)?.LastOrDefault()});
+                var last=ops.History.GetValueOrDefault(item.Id)?.LastOrDefault();
+                var compatible=last!=null && last.Grant==ops.Link?.Id && last.Data.Destination==ops.Link?.Destination
+                    && last.Data.Edition==item.Edition && last.Fingerprint==item.Fingerprint && ops.Valid(store,1);
+                result.Add(new {item.Id,title=last?.Data.Title??item.Title,item.Edition,item.State,item.Ready,compatible,
+                    approved=ops.Current(item,store)!=null,last});
             }
             return Results.Ok(result);
         });
@@ -73,6 +78,7 @@ static class Library {
                 || string.IsNullOrWhiteSpace(data.Title) || string.IsNullOrWhiteSpace(data.Description))
                 return Results.UnprocessableEntity();
             return await store.Update<Operations>(Operations.Key,ops=>{
+                if(data.ExpectedGrant!=null && data.ExpectedGrant!=ops.Link?.Id) return Results.Conflict();
                 if(data.Action=="approve") {
                     if(!item.Ready || data.Visibility!="private" || data.Kids==null || data.Disclosed!=true ||
                        data.At<=ops.Now(store)) return Results.UnprocessableEntity();
