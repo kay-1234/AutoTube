@@ -5,6 +5,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequir
 var app = builder.Build();
 await using var db = NpgsqlDataSource.Create(Database.Connection);
 await Channels.Map(app, db);
+await Productions.Map(app, db);
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapGet("/health/ready", async () => {
