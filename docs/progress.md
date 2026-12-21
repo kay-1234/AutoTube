@@ -26,3 +26,8 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-09（先行 PR #44）、作業先 feat/at-10。views.py は404から成功。12万→15万の63分差、初回、訂正、欠測、非公開、期限を確認。レビューで同時刻の上書きと非公開後の比較リセットを確認。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/views.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-11。
+
+### AT-11　国別RSSの固定応答を安全に取り込む
+
+基点 feat/at-10（先行 PR #45）、作業先 feat/at-11。rss.py は404から成功。再取込、破損、外部参照、64KiB超過、最終成功保持を検証。レビューでXML解決の無効化、書込み前の全件検証を確認。実RSS取得なし。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/rss.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-13。
