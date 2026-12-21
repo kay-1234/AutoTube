@@ -4,7 +4,7 @@
 
 ## 初回
 
-1. [README](../README.md) の手順1で対象PRの先端SHAを確認し、同じ作業ツリーで開発版を起動・確認して停止する。配布時はブランチを切り替えず、compose.release.yaml がそのコミットに含まれることを確認する。手元の Docker に必要な依存を用意し、空の専用プロジェクトで次を実行する。
+1. [README](../README.md) の手順1で起動するコミットのSHAを確認し、同じ作業ツリーで開発版を起動・確認して停止する。配布時はブランチを切り替えず、compose.release.yaml がそのコミットに含まれることを確認する。手元の Docker に必要な依存を用意し、空の専用プロジェクトで次を実行する。
 
 ```sh
 export COMPOSE_PROJECT_NAME=at-local
@@ -43,7 +43,7 @@ docker compose run --rm --no-deps -T --entrypoint tar worker -C /media -xf - < "
 docker compose up --no-build -d --wait
 ```
 
-CI の [復元演習](../tests/restore.sh) は PR 先端のテスト用データを別プロジェクトに復元し、全完了制作の一覧と各版の SHA-256、先行ブランチの ready を照合する。破壊的移行に対する後方互換性は仮定しない。実運用では必ず移行前の組を使用する。
+CI の [復元演習](../tests/restore.sh) は PR 先端のテスト用データを別プロジェクトに復元し、全完了制作の一覧と各版の SHA-256、復元先の ready を照合する。通常は PR の基点を復元先とする。初回の統合に限り、基点の `59a0c42` には Compose がないため、検証済みの #76（`3fabdad`）を使用する。破壊的移行に対する後方互換性は仮定しない。実運用では必ず移行前の組を使用する。
 
 ## 公開前の保留事項
 
