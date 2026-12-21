@@ -61,3 +61,12 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 fix/observation-retention（PR #51）。Refs #13。収集ボタン未検出から tests/board.py 成功。新規一時DBで検索・観測・RSSと画面を接続。npm run build と node --test でJST、初回・未観測・訂正、63分で＋30,000回を検証。docs/screens/board-1280.png と board-360.png 更新。修正前 #47 af2f58b は preview.py 失敗。修正 0e808ee 以降の CI は別途確認。
 主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は AT-15 出典付き台本、CI照合。
+
+### CI 再確認
+
+修正前 PR #47 (af2f58b)、#48 (f487213) は preview.py 失敗。修正後 PR #50 (0e808ee) と清掃追加 #51 (60cbdea) は両方成功。古いブランチは変更していない。
+
+### AT-15　採用企画から固定出典付きの台本を検証
+
+基点 fix/source-preview（先行 PR #52）、作業先 feat/at-15。drafts.py の404から成功。Topics.Candidates → Ledger → Story.Errors を調査し、採用済み月の固定応答・修復上限・不正JSON・指示・未根拠の遮断と重複防止を確認。レビュー待ちまで。OpenAI実接続は対象外。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/drafts.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-16。

@@ -4,6 +4,7 @@ record Entry(Guid Job,int Attempt,int Revision,string Product,int Units,string M
     string RateVersion,decimal UnitPrice,decimal JpyPerUnit,decimal Estimate,string State,decimal? Actual);
 class Ledger {
     public List<Entry> Entries {get;set;}=[];
+    public Dictionary<Guid,Draft> Drafts {get;set;}=[];
     public DateTimeOffset? XRetryAt {get;set;}
     public Dictionary<Guid,XRequest> XRequests {get;set;}=[];
     public List<Topic> XTopics {get;set;}=[];
