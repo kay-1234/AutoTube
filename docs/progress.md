@@ -186,3 +186,7 @@ PR #58 の CI 成功。README と setup 冒頭を開発ブランチ、API 起動
 ### AT-33 追補　終了済みの同じJST暦日だけを比較
 
 feat/at-33 → fix/complete-days。先行 #73。公開当日を除外できなかったE2Eを先に確認。翌日を1日目として終了済み24時間、日中取得は再取得待ち。npm run build、node --test、tests/comparison.py（PC・360px）、check.py、check_ecc.py成功。外部計測なし。次はAT-34。
+
+### AT-34 手動承認した字幕幅を新規制作に固定し復元
+
+fix/complete-days → feat/at-34。先行 #74。PR #72～74 CI成功（復元含む）。主担当がECC調査、404からテスト先行、API設計、実制作E2E、差分レビュー。制作登録時の幅未反映で3本同一となる失敗を修正。API・Worker build、Web build、node --test、tests/experiment.py、check.py、check_ecc.py成功。PC・360pxで仮説・保留・承認・評価保留・復元を確認。新規3本のMP4とSRTが12→6で変化し12に戻すと先頭と一致。枠に割当済みの既存動画は不変。字幕幅のみ、実投稿なし。次は独立サンプル・統合試験と資料更新。

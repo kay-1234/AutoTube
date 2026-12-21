@@ -15,6 +15,7 @@ static class Productions {
               FOREIGN KEY(channel,revision) REFERENCES channels(id,revision),
               stage int NOT NULL DEFAULT 0, state text NOT NULL DEFAULT 'queued',
               lease timestamptz, run uuid, attempts int NOT NULL DEFAULT 0);
+            ALTER TABLE productions ADD COLUMN IF NOT EXISTS caption_width int NOT NULL DEFAULT 12;
             ALTER TABLE productions ADD COLUMN IF NOT EXISTS recipe jsonb;
             ALTER TABLE productions ADD COLUMN IF NOT EXISTS evidence jsonb;
             ALTER TABLE productions ADD COLUMN IF NOT EXISTS quality_revision int NOT NULL DEFAULT 0;
@@ -46,7 +47,8 @@ static class Productions {
             if (order.Key == Guid.Empty || order.ChannelId != "space-demo" || order.Revision != 1)
                 return Results.BadRequest();
             await using var insert = db.Sql("""
-                INSERT INTO productions(id,channel,revision) VALUES($1,$2,$3) ON CONFLICT DO NOTHING
+                INSERT INTO productions(id,channel,revision,caption_width) VALUES($1,$2,$3,
+                    coalesce((SELECT (body::jsonb->>'CaptionWidth')::int FROM fixture_state WHERE id='budget:'||$2),12)) ON CONFLICT DO NOTHING
                 """,order.Key,order.ChannelId,order.Revision);
             await insert.ExecuteNonQueryAsync();
             return Results.Ok(new {id=order.Key});

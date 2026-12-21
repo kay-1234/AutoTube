@@ -2,7 +2,7 @@ record Quote(Guid Job,int Revision,int Units,string Product,int Attempt=0);
 record Settlement(decimal? Actual);
 record Entry(Guid Job,int Attempt,int Revision,string Product,int Units,string Month,
     string RateVersion,decimal UnitPrice,decimal JpyPerUnit,decimal Estimate,string State,decimal? Actual);
-class Ledger {
+partial class Ledger {
     public bool Paused {get;set;}
     public List<Entry> Entries {get;set;}=[];
     public Dictionary<Guid,Draft> Drafts {get;set;}=[];

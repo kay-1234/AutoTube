@@ -56,7 +56,8 @@ static class Workspaces {
                 if(entry?.State!="reserved") return Results.Conflict(new {code="budget"});
                 cmd.Parameters.AddWithValue(scope);
                 cmd.Parameters.AddWithValue(c.Revision);
-                cmd.CommandText="INSERT INTO productions(id,channel,revision) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING";
+                cmd.Parameters.AddWithValue(ledger.CaptionWidth);
+                cmd.CommandText="INSERT INTO productions(id,channel,revision,caption_width) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING";
                 if(await cmd.ExecuteNonQueryAsync()!=1) {
                     ledger.Entries.Remove(entry);
                     return Results.Conflict();

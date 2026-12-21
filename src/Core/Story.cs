@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 public record Scene(int Start, int End, string Asset, string Caption, string Narration);
 public record Story(string ChannelId, int Revision, string Title, string Description,
-                    int Duration, bool Fixture, Scene[] Scenes) {
+                    int Duration, bool Fixture, Scene[] Scenes, int LineWidth=12) {
     public static Story Load() => JsonSerializer.Deserialize<Story>(
         File.ReadAllText("examples/story.json"),
         new JsonSerializerOptions(JsonSerializerDefaults.Web) {RespectRequiredConstructorParameters=true})

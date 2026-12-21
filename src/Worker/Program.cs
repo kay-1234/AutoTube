@@ -93,6 +93,7 @@ public class Produce(NpgsqlDataSource db) {
             var channel=(string)(await scope.ExecuteScalarAsync())!;
             await Fixture.Store.Save(new(channel,id,1), async dir => {
                 var story = Story.Load();
+                await using var width=db.Sql("SELECT caption_width FROM productions WHERE id=$1",id);
                 await using var recipe = db.Sql("SELECT recipe::text FROM productions WHERE id=$1",id);
                 if (await recipe.ExecuteScalarAsync() is string json) {
                     using var data=System.Text.Json.JsonDocument.Parse(json);
@@ -101,7 +102,7 @@ public class Produce(NpgsqlDataSource db) {
                 }
                 if (story.Errors().Any()) throw new InvalidDataException();
                 await File.WriteAllTextAsync(Path.Combine(dir,"story.json"),
-                    System.Text.Json.JsonSerializer.Serialize(story with {ChannelId=channel},System.Text.Json.JsonSerializerOptions.Web));
+                    System.Text.Json.JsonSerializer.Serialize(story with {ChannelId=channel,LineWidth=(int)(await width.ExecuteScalarAsync())!},System.Text.Json.JsonSerializerOptions.Web));
                 await Run("render.py",dir);
             });
             return;
