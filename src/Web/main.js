@@ -1,3 +1,4 @@
+import {Board} from './board.js';
 import '@angular/compiler';
 import {Component, provideZonelessChangeDetection, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
@@ -9,6 +10,7 @@ async function request(path, options) {
 }
 
 class Studio {
+  board=signal(false);
   stages = ['設定の確認','台本の検証','動画の書き出し','プレビュー'];
   stage = signal(0);
   state = signal('idle');
@@ -57,9 +59,9 @@ class Studio {
   }
 }
 
-Component({selector:'auto-tube', template:`
-<header><strong>◐　AutoTube</strong><small>ローカル環境　/　投稿なし</small></header>
-<main>
+Component({selector:'auto-tube', imports:[Board], template:`
+<header><strong>◐　AutoTube</strong><button style="width:auto;padding:9px 16px" (click)="board.set(!board())">{{board()?'制作に戻る':'企画候補'}}</button></header>
+@if(board()){<topic-board></topic-board>} @else {<main>
 <section>
   <label>SPACE DEMO　 /　 01</label>
   <h1>月を描く30秒の<br>図形テスト</h1>
@@ -92,7 +94,7 @@ Component({selector:'auto-tube', template:`
     <div class="moon"></div><span>✦</span><b>PREVIEW　 /　 9 : 16</b>
   }
 </aside>
-</main>`, styles:[`
+</main>}`, styles:[`
 :host{display:block;color:#142346;font:16px system-ui;max-width:1020px;margin:auto;padding:0 5%}
 header,dl div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7dfe9;padding:14px 0}
 header{height:46px}strong{font-size:21px}small{display:block;color:#516384;font-size:12px;overflow-wrap:anywhere}

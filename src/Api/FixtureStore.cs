@@ -22,6 +22,11 @@ sealed class FixtureStore(NpgsqlDataSource db, TimeProvider clock) {
         return result;
     }
 
+    public async Task<T> Read<T>(string key) where T:new() {
+        await using var cmd=db.Sql("SELECT body FROM fixture_state WHERE id=$1",key);
+        return await cmd.ExecuteScalarAsync() is string body ? JsonSerializer.Deserialize<T>(body)! : new();
+    }
+
     public async Task<Channel?> Channel(string id) {
         await using var sql = db.Sql("SELECT body::text FROM channels WHERE id=$1 ORDER BY revision DESC LIMIT 1",id);
         return await sql.ExecuteScalarAsync() is string body

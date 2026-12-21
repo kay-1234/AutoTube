@@ -31,3 +31,23 @@ autotube-resume で PR #42（573756f、CI成功）と #43（59a0c42）を確認�
 
 基点 feat/at-10（先行 PR #45）、作業先 feat/at-11。rss.py は404から成功。再取込、破損、外部参照、64KiB超過、最終成功保持を検証。レビューでXML解決の無効化、書込み前の全件検証を確認。実RSS取得なし。
 テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/rss.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-13。
+
+### AT-13　出典別の候補一覧と手入力・採否を追加
+
+基点 feat/at-11（先行 PR #46）、作業先 feat/at-13。topics.py の404、board.py のボタン未検出から成功。禁止語、全件除外、版別の理由履歴、媒体別表示を確認。ecc-e2e-testing で手入力と保留を確認。画像は docs/screens/board-{360,1280}.png。差分の実画面検査と30日清掃はAT-12後に追補。PR #44 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/topics.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-14。
+
+### AT-14　月別の模擬予算を原子的に予約・精算
+
+基点 feat/at-13（先行 PR #47）、作業先 feat/at-14。budget.py の404から成功。残100円で80円の同時要求を1件に限定。不明分保持、重複精算、版・再試行上限を検証。レビューでチャンネル別行ロックと日本時間の月集計を確認。実為替なし。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/budget.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は AT-12。
+
+### AT-12　X地域・件数の固定応答と予算・待機処理
+
+基点 feat/at-14（先行 PR #48）、作業先 feat/at-12。xfixture.py は404から成功。RSS混在時もXの2経路を個別に検査。無効・鍵なし0件、重複、精算、予算切れ、429待機を検証。レビューで本文・鍵の保存なしを確認。PR #45、#46 CI成功。
+テスト先行で未実装時の失敗を確認後、dotnet build src/Api、python3 tests/xfixture.py、tools/check.py、tools/check_ecc.py、差分検査成功。外部通信・実課金は未検証。次は 未参照動画清掃→出典別画面・JSTと増分表示。
+
+### 2026-12-20 AT-13 プレビュー試験の対象ボタンを明示 （fix/preview-selector）
+
+基点 feat/at-12（PR #49）。tests/preview.py の先頭ボタン選択が企画候補に変わったため生成ボタンを名前で指定。実Worker・Chromiumで連打、再生、SRT、board.py 成功。既存ブランチは変更しない。
+主担当が ECC の調査・テスト先行・API境界・差分レビューを実施。python3 tools/check.py、python3 tools/check_ecc.py、git diff --check 成功。実接続・課金なし。次は 履歴清掃。

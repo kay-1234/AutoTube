@@ -27,6 +27,7 @@ class SearchWindow {
     public DateTimeOffset Reset {get;set;}
     public int Calls {get;set;}
     public Dictionary<string,SearchResult> Cache {get;set;} = [];
+    public Dictionary<string,HashSet<string>> Subscribers {get;set;}=[];
 }
 
 static class Searches {
@@ -37,15 +38,19 @@ static class Searches {
             if (query.Region==null || !Regex.IsMatch(query.Region,@"\A[A-Z]{2}\z") ||
                 string.IsNullOrWhiteSpace(query.Term) || query.Term.Length>100 || query.Since>=query.Until)
                 return Results.BadRequest(new {code="invalidQuery",message="地域・語句・期間を確認してください"});
-            if (await store.Channel(id)==null) return Results.NotFound();
+            if (await store.Channel(id) is not Channel channel) return Results.NotFound();
             return await store.Update<SearchWindow>("youtube", window => {
                 var now = store.Now;
                 if (now>=window.Reset) {
                     window.Reset=now+interval;
                     window.Cache.Clear();
+                    window.Subscribers.Clear();
                     window.Calls=0;
                 }
                 var key = System.Text.Json.JsonSerializer.Serialize(query);
+                var subscriber=$"{id}:{channel.Revision}";
+                if (!window.Subscribers.TryGetValue(subscriber,out var keys)) window.Subscribers[subscriber]=keys=[];
+                if (window.Cache.ContainsKey(key) || window.Calls<limit) keys.Add(key);
                 if (window.Cache.TryGetValue(key,out var old)) return Results.Ok(old);
                 if (window.Calls>=limit)
                     return Results.Json(new {code="searchLimit",message="検索枠を消費しました",nextAt=window.Reset},statusCode:429);
