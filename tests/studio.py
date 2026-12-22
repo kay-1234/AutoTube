@@ -57,9 +57,21 @@ if __name__=="__main__":
     assert not api("/channels/"+b+"/reservations")
     wait(item+"?workspace="+a)
     api(y+item+"/repairs",dict(stage="speech"),404)
-    api(x+item+"/repairs",dict(stage="speech"))
+    repair=dict(stage="speech")
+    for stop in ("/workspaces/"+a+"/stop","/operations/stop"):
+        api(stop,dict(stopped=True))
+        try:
+            api(item+"/repairs?workspace="+a,repair,409)
+            api(x+item+"/repairs",repair,409)
+        finally: api(stop,dict(stopped=False))
+    api(x.replace("revisions/2","revisions/1")+item+"/repairs",repair,409)
+    first=api("/library?workspace="+a)[0]
+    assert first["repairable"] and first["revision"]==2 and not first["ready"]
+    api(x+item+"/repairs",repair)
+    api(x+item+"/repairs",repair,409)
     wait(item+"?workspace="+a)
-    assert api("/library?workspace="+a)[0]["edition"]==2
+    second=api("/library?workspace="+a)[0]
+    assert second["edition"]==2 and second["ready"] and not second["repairable"]
     assert not api("/library?workspace="+b)
     api(item+"/files/video.srt?workspace="+b,status=404)
     api(item+"/files/video.mp4",status=404)

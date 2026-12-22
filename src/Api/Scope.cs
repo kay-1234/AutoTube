@@ -45,6 +45,7 @@ static class Scope {
                     if(await check.ExecuteScalarAsync() is string owner && owner!=id){ctx.Response.StatusCode=404;return;}
                 }
                 if(ctx.Request.Method!="GET" && (route=="/slots" || route.EndsWith("/uploads") ||
+                    route.EndsWith("/edits") || route.EndsWith("/repairs") ||
                     route.EndsWith("/schedules") || route.EndsWith("/production") || route.EndsWith("/retry"))) {
                     if((await store.Read<Operations>("operations:space-demo")).Stopped ||
                         (await store.Read<Ledger>("budget:"+id)).Paused) {ctx.Response.StatusCode=409;return;}

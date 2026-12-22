@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def click(name,scope=page):
         scope.get_by_role("button",name=name,exact=True).click(timeout=4000)
     click("ライブラリ")
-    with page.expect_response("**/callbacks"):
+    with page.expect_response("**/callbacks?workspace=space-demo"):
         click("疑似連携 · demo-jp")
     page.wait_for_load_state("networkidle")
     row=page.locator("article").filter(has_text="品質確認済み").first

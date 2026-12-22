@@ -5,7 +5,10 @@ using Npgsql;
 record DecisionInput(int Edition,string Title,string Description,string Destination,DateTimeOffset At,
     string Visibility,bool? Kids,bool? Disclosed,string Action,string Reason,Guid? ExpectedGrant=null);
 record Approval(DecisionInput Data,string Fingerprint,Guid? Grant,DateTimeOffset Recorded,string Actor);
-record LibraryItem(Guid Id,int Edition,string Title,bool Ready,string Fingerprint,string State);
+record LibraryItem(Guid Id,int Edition,string Title,bool Ready,string Fingerprint,string State) {
+    public int Revision {get;init;}
+    public bool Repairable {get;init;}
+}
 partial class Operations {
     public Dictionary<Guid,List<Approval>> History {get;set;}=[];
     public Approval? Current(LibraryItem item,FixtureStore store) {
@@ -19,7 +22,7 @@ partial class Operations {
 static class Library {
     public static async Task<LibraryItem?> Find(NpgsqlDataSource db,Guid id) {
         await using var cmd=db.Sql("""
-            SELECT state,coalesce(recipe->'plan'->'story'->>'title','図形サンプル'),evidence::text,quality_revision
+            SELECT state,coalesce(recipe->'plan'->'story'->>'title','図形サンプル'),evidence::text,quality_revision,revision,stage,recipe IS NOT NULL
             FROM productions WHERE id=$1 AND channel=$2
             """,id,Scope.Id);
         await using var row=await cmd.ExecuteReaderAsync();
@@ -29,6 +32,7 @@ static class Library {
         var evidence=row.IsDBNull(2)?null:JsonSerializer.Deserialize<Evidence>(row.GetString(2),JsonSerializerOptions.Web);
         var ready=row.GetString(0)=="complete" && evidence is {SourceVerified:true,RightsKnown:true,Disclosed:true}
             && files.All(f=>!f.Missing);
+        var repairable=false;
         var fingerprint=new List<string>{row.GetInt32(3).ToString()};
         foreach(var name in new[]{"video.mp4","video.srt","quality.json","story.json"}) {
             var file=files.FirstOrDefault(f=>f.Name==name);
@@ -40,9 +44,13 @@ static class Library {
         }
         if (ready) {
             var media=JsonSerializer.Deserialize<Media>(File.ReadAllText(Fixture.Store.Resolve(edition,"quality.json")),JsonSerializerOptions.Web);
+            repairable=media is {Audio:false} && row.GetInt32(5)==3 && row.GetBoolean(6)
+                && row.GetInt32(4)==Scope.Revision;
             ready=media is {Audio:true,Black:false,VolumeOk:true,DurationOk:true};
         }
-        return new(id,edition.Version,row.GetString(1),ready,string.Join("-",fingerprint),row.GetString(0));
+        return new(id,edition.Version,row.GetString(1),ready,string.Join("-",fingerprint),row.GetString(0)) {
+            Revision=row.GetInt32(4), Repairable=repairable
+        };
     }
 
     public static void Map(WebApplication app,FixtureStore store,NpgsqlDataSource db) {
@@ -63,7 +71,7 @@ static class Library {
                 var last=ops.History.GetValueOrDefault(item.Id)?.LastOrDefault();
                 var compatible=last!=null && last.Grant==ops.Link?.Id && last.Data.Destination==ops.Link?.Destination
                     && last.Data.Edition==item.Edition && last.Fingerprint==item.Fingerprint && ops.Valid(store,Scope.Revision);
-                result.Add(new {item.Id,title=last?.Data.Title??item.Title,item.Edition,item.State,item.Ready,compatible,
+                result.Add(new {item.Id,item.Revision,item.Repairable,title=last?.Data.Title??item.Title,item.Edition,item.State,item.Ready,compatible,
                     approved=ops.Current(item,store)!=null,last});
             }
             return Results.Ok(result);
