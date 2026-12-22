@@ -118,4 +118,6 @@ with sync_playwright() as p:
     expect(page.get_by_text("宛先　未接続",exact=False)).to_be_visible()
     assert api("/library?workspace="+names[0])==baseline
     assert api("/channels/space-demo/connection")["grant"]==original
+    from three_topics import exercise
+    exercise(page,names[0])
     browser.close()

@@ -57,7 +57,13 @@ plan=Path("plan.json")
 seconds=json.loads(plan.read_text())["seconds"] if plan.exists() else 0
 filters="fps=24,"
 if seconds:
+    # Keep the full canvas covered when rotating a gradient-backed lesson.
+    framed=scenes[0]["asset"].startswith(("orbit-","stars-"))
+    if framed:
+        filters+="scale=1184:2104,"
     filters+=f"rotate='0.05*sin(2*PI*t/5)*lt(t,{seconds})':c=0x101b3e,"
+    if framed:
+        filters+="crop=1080:1920,"
 audio=["-an"] if plan.exists() and json.loads(plan.read_text())["missingAudio"] else ["-c:a","aac"]
 ff("-f","concat","-i","frames.txt","-i","mix.wav","-vf",filters+"ass=video.ass",
    "-t",str(duration),"-pix_fmt","yuv420p","-c:v","libx264","-threads","3","-preset","veryfast",
