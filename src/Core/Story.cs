@@ -9,9 +9,9 @@ public record Story(string ChannelId, int Revision, string Title, string Descrip
         new JsonSerializerOptions(JsonSerializerDefaults.Web) {RespectRequiredConstructorParameters=true})
         ?? throw new InvalidDataException();
 
-    public IEnumerable<string> Errors() {
-        if (ChannelId != "space-demo") yield return "channelId";
-        if (Revision != 1) yield return "revision";
+    public IEnumerable<string> Errors(string channel="space-demo",int revision=1) {
+        if (ChannelId != channel) yield return "channelId";
+        if (Revision != revision) yield return "revision";
         if (!Fixture) yield return "fixture";
         if (string.IsNullOrWhiteSpace(Title)) yield return "title";
         if (string.IsNullOrWhiteSpace(Description)) yield return "description";

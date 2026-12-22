@@ -210,3 +210,7 @@ main → feat/at-35。Refs #78。origin/main 0ceddc0 基点。主担当がECC調
 #### AT-35　PR #80 保存後の確認
 
 feat/at-35 の 2afff09 で API・Worker ビルド、一時 PostgreSQL で tests/concurrency.py、tests/budget.py、tests/jobs.py 成功。並行テストの同期にはローカルの libpq 補助を使用。新規同意の重複拒否、旧データの保留、承認・認可・品質・設定失効、上限到達、停止中の取消・照合を確認。check.py、check_ecc.py、差分検査成功。CI の Compose 版は利用者確認、待機なし。次回は #80 の最新CIと差分を確認し、失敗時は同PRで修正。その後 feat/at-35 先端から feat/at-36 を作成し #79 へ。tests/objects.py の既定経路の誤指定拒否を維持する。
+
+### AT-36 チャンネル別の企画採択・台本・素材・編集と再生
+
+feat/at-35 → feat/at-36。Refs #79。先行 #80（883e840、CI成功は利用者確認）。主担当がECC調査・テスト先行（新経路404）・API設計を実施。明示したチャンネルと版を検証し台帳・制作・再編集を分離。既定経路とtests/objects.pyは維持。API・Workerビルド、check.py、check_ecc.py成功。tests/studio.pyの実制作・再編集の最終結果、画面と資料はこのPRで追記予定。自作fixture、dryRun、手動承認のみ。
