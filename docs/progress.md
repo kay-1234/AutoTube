@@ -210,3 +210,21 @@ main → feat/at-35。Refs #78。origin/main 0ceddc0 基点。主担当がECC調
 #### AT-35　PR #80 保存後の確認
 
 feat/at-35 の 2afff09 で API・Worker ビルド、一時 PostgreSQL で tests/concurrency.py、tests/budget.py、tests/jobs.py 成功。並行テストの同期にはローカルの libpq 補助を使用。新規同意の重複拒否、旧データの保留、承認・認可・品質・設定失効、上限到達、停止中の取消・照合を確認。check.py、check_ecc.py、差分検査成功。CI の Compose 版は利用者確認、待機なし。次回は #80 の最新CIと差分を確認し、失敗時は同PRで修正。その後 feat/at-35 先端から feat/at-36 を作成し #79 へ。tests/objects.py の既定経路の誤指定拒否を維持する。
+
+### AT-36 チャンネル別の企画採択・台本・素材・編集と再生
+
+feat/at-35 → feat/at-36。Refs #79。先行 #80（883e840、CI成功は利用者確認）。主担当がECC調査・テスト先行（新経路404）・API設計を実施。明示したチャンネルと版を検証し台帳・制作・再編集を分離。既定経路とtests/objects.pyは維持。API・Workerビルド、check.py、check_ecc.py成功。tests/studio.pyの実制作・再編集の最終結果、画面と資料はこのPRで追記予定。自作fixture、dryRun、手動承認のみ。
+
+#### AT-36 設定履歴の回帰修正
+
+4532e33 で tests/studio.py の2チャンネルと再編集は成功。tests/api.py 末尾が409となる回帰を再現し、設定自身の履歴取得を最新版検査から除外。修正後にAPI build、tests/api.py、tests/story.py成功。企画・収集の版検査は維持。次は画面と追加テスト。
+
+#### AT-36 画面の途中保存
+
+設定版を明示した収集・採択、台本確認、素材、編集、再生、字幕保存を接続。tests/studio.py の旧版操作拒否・再編集を含む再検証、Web build と node --test 成功。画面追加前に選択欄の不在を確認。次は2チャンネルの tests/studio_ui.py と既存経路確認・画像保存。
+
+#### AT-36　PR #81 画面検証と資料保存
+
+実装先端 60f93d6 の GitHub Actions 成功を確認。設定版2の別々のチャンネルで tests/studio_ui.py により PC（1280px）と360pxで月教材の収集、採用、台本確認、素材、編集、MP4再生、SRTダウンロードを確認。tests/board.py も成功。画像は docs/screens/studio-1280.png と studio-360.png。tests/studio.py で予算不足、停止、対象と版の不一致、他チャンネルの素材・再編集拒否、音声復旧と第2版を確認。設定履歴の409は a60261e で修正済み。再開時に tests/api.py、objects.py、story.py、tools/check.py、tools/check_ecc.py、差分検査を再実行して成功。今回の追記は資料・画像のみ。CI完了待ちはせず、次回は PR #81 先端とレビューを照合する。
+
+教材は自作の月の図形とテスト音に限定。音声の再編集はAPIのみ。実生成・実投稿・有料処理は未実施。dryRun・手動承認を維持。

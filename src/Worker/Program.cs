@@ -74,7 +74,8 @@ public class Produce(NpgsqlDataSource db) {
 
     async Task Perform(int stage, Guid id) {
         if (stage == 3) {
-            var prior=Fixture.Edition(id);
+            await using var owner=db.Sql("SELECT channel FROM productions WHERE id=$1",id);
+            var prior=new Edition((string)(await owner.ExecuteScalarAsync())!,id,1);
             var assets=Fixture.Store;
             await assets.Save(prior with {Version=2},async dir=>{
                 foreach (var item in assets.List(prior)) {
@@ -92,7 +93,9 @@ public class Produce(NpgsqlDataSource db) {
             await using var scope=db.Sql("SELECT channel FROM productions WHERE id=$1",id);
             var channel=(string)(await scope.ExecuteScalarAsync())!;
             await Fixture.Store.Save(new(channel,id,1), async dir => {
-                var story = Story.Load();
+                await using var version=db.Sql("SELECT revision FROM productions WHERE id=$1",id);
+                var revision=(int)(await version.ExecuteScalarAsync())!;
+                var story = Story.Load() with {ChannelId=channel,Revision=revision};
                 await using var width=db.Sql("SELECT caption_width FROM productions WHERE id=$1",id);
                 await using var recipe = db.Sql("SELECT recipe::text FROM productions WHERE id=$1",id);
                 if (await recipe.ExecuteScalarAsync() is string json) {
@@ -100,7 +103,7 @@ public class Produce(NpgsqlDataSource db) {
                     story=System.Text.Json.JsonSerializer.Deserialize<Story>(data.RootElement.GetProperty("plan").GetProperty("story"),System.Text.Json.JsonSerializerOptions.Web)!;
                     await File.WriteAllTextAsync(Path.Combine(dir,"plan.json"),json);
                 }
-                if (story.Errors().Any()) throw new InvalidDataException();
+                if (story.Errors(channel,revision).Any()) throw new InvalidDataException();
                 await File.WriteAllTextAsync(Path.Combine(dir,"story.json"),
                     System.Text.Json.JsonSerializer.Serialize(story with {ChannelId=channel,LineWidth=(int)(await width.ExecuteScalarAsync())!},System.Text.Json.JsonSerializerOptions.Web));
                 await Run("render.py",dir);
