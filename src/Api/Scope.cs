@@ -17,7 +17,7 @@ static class Scope {
                 id=target;
                 route=route[Studio.Length..];
             }
-            if(route.StartsWith("/channels/{id}") && ctx.Request.Query.TryGetValue("revision",out var expected)) {
+            if(route.StartsWith("/channels/{id}/") && ctx.Request.Query.TryGetValue("revision",out var expected)) {
                 var owner=ctx.Request.RouteValues["id"]!.ToString()!;
                 if(!int.TryParse(expected,out var rev) || (await store.Channel(owner))?.Revision!=rev) {
                     ctx.Response.StatusCode=409;return;

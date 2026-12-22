@@ -214,3 +214,7 @@ feat/at-35 の 2afff09 で API・Worker ビルド、一時 PostgreSQL で tests/
 ### AT-36 チャンネル別の企画採択・台本・素材・編集と再生
 
 feat/at-35 → feat/at-36。Refs #79。先行 #80（883e840、CI成功は利用者確認）。主担当がECC調査・テスト先行（新経路404）・API設計を実施。明示したチャンネルと版を検証し台帳・制作・再編集を分離。既定経路とtests/objects.pyは維持。API・Workerビルド、check.py、check_ecc.py成功。tests/studio.pyの実制作・再編集の最終結果、画面と資料はこのPRで追記予定。自作fixture、dryRun、手動承認のみ。
+
+#### AT-36 設定履歴の回帰修正
+
+4532e33 で tests/studio.py の2チャンネルと再編集は成功。tests/api.py 末尾が409となる回帰を再現し、設定自身の履歴取得を最新版検査から除外。修正後にAPI build、tests/api.py、tests/story.py成功。企画・収集の版検査は維持。次は画面と追加テスト。

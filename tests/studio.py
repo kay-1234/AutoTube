@@ -27,6 +27,8 @@ if __name__=="__main__":
     for name in (a,b): prepare(name)
     prefix=lambda name:"/workspaces/"+name+"/revisions/2"
     x,y=prefix(a),prefix(b)
+    api("/channels/"+a+"/topics?revision=1",status=409)
+    api("/channels/"+a+"/topics/yt-moon/decisions?revision=1",dict(action="accept",reason="旧版"),409)
     key=str(uuid4())
     body=dict(job=key,topic="yt-moon",scenario="normal")
     draft=api(x+"/drafts",body)
