@@ -24,3 +24,14 @@ with TemporaryDirectory() as tmp:
         raise AssertionError()
     except OSError:
         assert (b/"frame1.png").read_bytes()==before and not (c/"frame1.png").exists()
+
+# Every lesson references six different locally rendered illustrations.
+with TemporaryDirectory() as tmp:
+    seen=set()
+    for key in ("orbit","stars"):
+        d=Path(tmp)/key
+        d.mkdir()
+        assets=[dict(asset=key+"-"+str(i)) for i in range(1,7)]
+        records=prepare(dict(scenes=assets,revision=1),d)
+        seen.update(r["hash"] for r in records)
+    assert len(seen)==12

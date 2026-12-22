@@ -28,7 +28,8 @@ public record Story(string ChannelId, int Revision, string Title, string Descrip
             if (scene.Start != cursor || scene.Start < 0) yield return key+".start";
             if (scene.End <= scene.Start || scene.End > Duration ||
                 (i == Scenes.Length-1 && scene.End != Duration)) yield return key+".end";
-            if (scene.Asset is not ("circle" or "mask" or "crescent" or "star" or "stars" or "sky"))
+            if (scene.Asset is not ("circle" or "mask" or "crescent" or "star" or "stars" or "sky")
+                && (scene.Asset==null || !Regex.IsMatch(scene.Asset,@"\A(orbit|stars)-[1-6]\z")))
                 yield return key+".asset";
             if (string.IsNullOrWhiteSpace(scene.Caption) || scene.Caption.Length > 24 ||
                 scene.Caption.Any(c => char.IsControl(c) || c is '{' or '}' or '\\'))
