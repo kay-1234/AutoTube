@@ -78,8 +78,11 @@ export class Library {
       await call(this.scoped('/productions/'+item.id+'/reviews'),{...fields,expectedGrant:this.link()?.grant,action,edition:item.edition,
         at:new Date(fields.at+':00+09:00').toISOString(),destination:this.link()?.destination??'',
         visibility:'private',kids:fields.kids===''?null:fields.kids==='yes',disclosed:fields.disclosed==='on'});
+      // A title change may invalidate the active search. Follow the same production.
+      const follow=!!this.query && fields.title!==item.title && this.query!==item.id;
+      if(follow)this.query=item.id;
       await this.refresh();
-      this.note.set('記録しました');
+      this.note.set(follow?'記録しました。改題後も同じ動画を表示するため制作 ID で検索しています。':'記録しました');
     });
   }
 }
@@ -90,7 +93,7 @@ Component({selector:'video-library',template:`
 @for(id of ids();track id){<option [value]="id" [selected]="id===scope()">{{id}}</option>}
 </select></label>
 <fieldset [disabled]="busy()">
-<input aria-label="検索" placeholder="タイトル・制作 ID" #q><button (click)="load(q.value)">検索</button>
+<input aria-label="検索" [value]="query" placeholder="タイトル・制作 ID" #q><button (click)="load(q.value)">検索</button>
 <button (click)="connect()">疑似連携 · {{destination()}}</button>
 <p>宛先　{{link()?.valid?link().destination:'未接続'}}　/　非公開・手動承認</p>
 <p role="status" aria-live="polite">{{note()}}</p>
