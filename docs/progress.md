@@ -222,3 +222,9 @@ feat/at-35 → feat/at-36。Refs #79。先行 #80（883e840、CI成功は利用�
 #### AT-36 画面の途中保存
 
 設定版を明示した収集・採択、台本確認、素材、編集、再生、字幕保存を接続。tests/studio.py の旧版操作拒否・再編集を含む再検証、Web build と node --test 成功。画面追加前に選択欄の不在を確認。次は2チャンネルの tests/studio_ui.py と既存経路確認・画像保存。
+
+#### AT-36　PR #81 画面検証と資料保存
+
+実装先端 60f93d6 の GitHub Actions 成功を確認。設定版2の別々のチャンネルで tests/studio_ui.py により PC（1280px）と360pxで月教材の収集、採用、台本確認、素材、編集、MP4再生、SRTダウンロードを確認。tests/board.py も成功。画像は docs/screens/studio-1280.png と studio-360.png。tests/studio.py で予算不足、停止、対象と版の不一致、他チャンネルの素材・再編集拒否、音声復旧と第2版を確認。設定履歴の409は a60261e で修正済み。再開時に tests/api.py、objects.py、story.py、tools/check.py、tools/check_ecc.py、差分検査を再実行して成功。今回の追記は資料・画像のみ。CI完了待ちはせず、次回は PR #81 先端とレビューを照合する。
+
+教材は自作の月の図形とテスト音に限定。音声の再編集はAPIのみ。実生成・実投稿・有料処理は未実施。dryRun・手動承認を維持。

@@ -13,6 +13,8 @@
 
 ### 企画候補からチャンネル別に制作する
 
+[制作画面 PC](docs/screens/studio-1280.png) · [360px](docs/screens/studio-360.png)
+
 PR の検証時は手順2の前に対象 PR の先端を取得する。既存作業と分けたクローンで `git fetch origin refs/pull/81/head`、`git switch --detach FETCH_HEAD` を実行する。
 
 1. 「チャンネル」で未使用の複製先 ID を入力して「設定だけ複製」。2つの ID を作り、必要なら各設定を保存する。連携や承認は複製しない。
