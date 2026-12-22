@@ -20,13 +20,16 @@ def exercise_selection(page):
         return api(root+f"/selections?revision={rev}",{})
     def by_id(report,video):
         return next(x for x in report["rows"] if x["id"]=="yt-"+video)
+    assert choose()["skipReason"]=="empty"
     search()
+    assert api(root+"/topics")["selection"] is None
     api(root+"/selections?revision=2",{},409)
     api(root+"/x-fixtures",dict(job=str(uuid4()),revision=rev,region="JP",regional=True,
         counts=False,mockKey=True,simulate429=False))
     expenses=api(root+"/reservations")
     first=choose()
     assert first==choose()==api(root+"/topics")["selection"]
+    assert first["skipReason"] is None
     assert first["selected"]==["yt-moon","yt-orbit"]
     assert by_id(first,"orbit")["reasons"]==["popular"]
     moon=by_id(first,"moon")
@@ -60,9 +63,15 @@ def exercise_selection(page):
     rev=updated["revision"]
     search()
     assert api(root+"/topics")["selection"] is None
-    assert not choose()["selected"]
+    assert choose()["skipReason"]=="ineligible"
     updated=api(root,dict(updated,genre="science.space",exclude=["月","星"]),method="PUT")
     rev=updated["revision"]
     search()
-    assert choose()["skip"] and not choose()["rows"]
+    skipped=choose()
+    assert skipped["skip"] and not skipped["rows"] and skipped["skipReason"]=="excluded"
+    assert api(root+"/topics")["selection"]==skipped
+    page.get_by_label("制作チャンネル").select_option("space-demo")
+    expect(page.get_by_text("space-demo · 設定版 ",exact=False)).to_be_visible()
+    page.get_by_label("制作チャンネル").select_option(name)
+    expect(page.get_by_text("除外語に一致したため、対象動画が残りませんでした。",exact=True)).to_be_visible()
     assert before==api(root+"/reservations") and not api("/library?workspace="+name)

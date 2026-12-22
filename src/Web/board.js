@@ -10,6 +10,9 @@ export class Board {
   sources={rss:'Google Trends',youtube:'YouTube',manual:'手入力','x-count':'X 件数','x-region':'X 地域'};
   ids=signal([]); id=signal('space-demo'); revision=signal(0);
   selection=signal(null);
+  skipReasons={empty:'直近24時間に選定できる動画がありません。収集結果を確認してください。',
+    ineligible:'推薦条件を満たす動画がありません。各候補の見送り理由を確認してください。',
+    excluded:'除外語に一致したため、対象動画が残りませんでした。'};
   reasons={growth:'直近増加',popular:'累計上位',keyword:'対象語なし',genre:'ジャンル対象外',
     unsupported:'教材の出典なし',repeat:'同じ切り口の台本あり',accepted:'採用済み',held:'手動保留',
     below:'条件未達',stale:'観測期限切れ'};
@@ -125,7 +128,7 @@ Component({selector:'topic-board',template:`
 <button (click)="selectTopics()">候補を自動選定</button>
 @if(selection();as report){
   <section aria-label="選定結果">
-    @if(report.skip){<strong>今回は見送り</strong><p>条件に合う教材がありません。制作は開始しません。</p>}
+    @if(report.skip){<strong>今回は見送り</strong><p>{{skipReasons[report.skipReason]}}</p>}
     @else{
       <strong>推薦 {{report.selected.length}}件</strong>
       <ol>@for(id of report.selected;track id){<li>{{evidence(id)?.term}}</li>}</ol>

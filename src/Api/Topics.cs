@@ -14,7 +14,10 @@ static class Topics {
     static bool Allowed(Channel c,string term)=>!string.IsNullOrWhiteSpace(term) && term.Length<=120 &&
         !c.Exclude.Any(word=>term.Contains(word,StringComparison.OrdinalIgnoreCase));
 
-    public static async Task<Topic[]> Candidates(Channel c,FixtureStore store,Board board) {
+    public static async Task<Topic[]> Candidates(Channel c,FixtureStore store,Board board) =>
+        (await Load(c,store,board)).Items;
+
+    static async Task<(Topic[] Items,bool Excluded)> Load(Channel c,FixtureStore store,Board board) {
         var topics=new List<Topic>(board.Manual);
         var window=await store.Read<SearchWindow>("youtube");
         if (window.Subscribers.TryGetValue($"{c.Id}:{c.Revision}",out var keys)) {
@@ -36,10 +39,16 @@ static class Topics {
             topics.Add(new("rss-"+hash,"rss",item.Term,item.Link,item.ObservedAt,c.Genre));
         }
         topics.AddRange((await store.Read<Ledger>("budget:"+c.Id)).XTopics.Where(t=>t.Id.StartsWith($"x-{c.Revision}-")));
-        return topics.Where(t=>t.Genre==c.Genre && Allowed(c,t.Term) && t.At>store.Now.AddHours(-24))
+        var cutoff=store.Now.AddHours(-24);
+        var current=topics.Where(t=>t.Genre==c.Genre && t.At>cutoff).ToArray();
+        var excluded=current.Any(t=>t.Source=="youtube" && c.Exclude.Any(
+            word=>t.Term.Contains(word,StringComparison.OrdinalIgnoreCase)) &&
+            board.Decisions.GetValueOrDefault(t.Id)?.LastOrDefault()?.Choice.Action!="reject");
+        var items=current.Where(t=>Allowed(c,t.Term))
             .OrderByDescending(t=>t.At).DistinctBy(t=>t.Id)
             .Select(t=>t with {Last=board.Decisions.GetValueOrDefault(t.Id)?.LastOrDefault()?.Choice})
             .Where(t=>t.Last?.Action!="reject").ToArray();
+        return (items,excluded);
     }
 
     public static void Map(WebApplication app,FixtureStore store) {
@@ -48,10 +57,10 @@ static class Topics {
         app.MapGet(path,async (string id)=>{
             if (await store.Channel(id) is not Channel c) return Results.NotFound();
             var board=await store.Read<Board>(Key(c));
-            var items=await Candidates(c,store,board);
+            var (items,excluded)=await Load(c,store,board);
             var selection=board.Selection;
             if(selection!=null) {
-                var live=await TopicSelection.Evaluate(c,items,store);
+                var live=await TopicSelection.Evaluate(c,items,store,excluded);
                 if(!selection.Matches(live)) selection=null;
             }
             return Results.Ok(new {items,skip=items.Length==0,revision=c.Revision,selection});
@@ -60,8 +69,8 @@ static class Topics {
             if(await store.Channel(id) is not Channel c) return Results.NotFound();
             if(c.Revision!=revision) return Results.Conflict();
             return await store.Write<Board>(Key(c),async (board,_)=>{
-                var items=await Candidates(c,store,board);
-                board.Selection=await TopicSelection.Evaluate(c,items,store);
+                var (items,excluded)=await Load(c,store,board);
+                board.Selection=await TopicSelection.Evaluate(c,items,store,excluded);
                 return Results.Ok(board.Selection);
             });
         });

@@ -4,16 +4,16 @@ record TopicRules(long MinViews=100000,long MinGain=10000,int MaxMinutes=120,int
 }
 
 record Recommendation(string Id,string[] Reasons,string[] Sources);
-record SelectionReport(int Revision,string[] Selected,Recommendation[] Rows) {
+record SelectionReport(int Revision,string[] Selected,Recommendation[] Rows,string? SkipReason) {
     public bool Skip => Selected.Length==0;
     public bool Matches(SelectionReport live) =>
-        Revision==live.Revision && Selected.SequenceEqual(live.Selected) && Rows.Length==live.Rows.Length &&
+        Revision==live.Revision && SkipReason==live.SkipReason && Selected.SequenceEqual(live.Selected) && Rows.Length==live.Rows.Length &&
         Rows.Zip(live.Rows).All(pair=>pair.First.Id==pair.Second.Id &&
             pair.First.Reasons.SequenceEqual(pair.Second.Reasons) && pair.First.Sources.SequenceEqual(pair.Second.Sources));
 }
 
 static class TopicSelection {
-    public static async Task<SelectionReport> Evaluate(Channel c,Topic[] items,FixtureStore store) {
+    public static async Task<SelectionReport> Evaluate(Channel c,Topic[] items,FixtureStore store,bool excluded) {
         var rule=c.Selection??new TopicRules();
         var ledger=await store.Read<Ledger>("budget:"+c.Id);
         var now=store.Now;
@@ -51,6 +51,7 @@ static class TopicSelection {
             .ThenByDescending(t=>growing.Contains(t.Id)?t.Growth!.Delta:t.Views)
             .ThenByDescending(t=>t.At).ThenBy(t=>t.Id,StringComparer.Ordinal)
             .Take(3).Select(t=>t.Id).ToArray();
-        return new(c.Revision,selected,rows.ToArray());
+        string? skipReason=selected.Length>0 ? null : rows.Count>0 ? "ineligible" : excluded ? "excluded" : "empty";
+        return new(c.Revision,selected,rows.ToArray(),skipReason);
     }
 }
