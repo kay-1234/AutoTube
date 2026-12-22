@@ -15,8 +15,13 @@ export class Channels{
         await this.open(value);
       }else{
         if(action==='save'){
+          if(!value.reportValidity())return;
           const data=Object.fromEntries(new FormData(value));
+          const words=text=>[...new Set(text.split(/[,、]/).map(t=>t.trim()).filter(Boolean))];
           await call('/channels/'+c.id,{...c,genre:data.genre,name:data.name,
+            keywords:words(data.keywords),exclude:words(data.exclude),
+            selection:{minViews:Number(data.minViews),minGain:Number(data.minGain),
+              maxMinutes:Number(data.maxMinutes),repeatDays:Number(data.repeatDays)},
             budget:{...c.budget,monthlyLimit:Number(data.limit)},
             schedule:{...c.schedule,times:data.times.split(',').map(t=>t.trim())}},'PUT');
         }
@@ -34,7 +39,7 @@ export class Channels{
         await this.open(c.id);
       }
       this.note.set('更新しました');
-    }catch{this.note.set('ID・設定版・時刻の重複・残予算を確認してください');}
+    }catch{this.note.set('ID・対象語・設定版・時刻の重複・残予算を確認してください');}
   }
 }
 Component({selector:'channel-settings',template:`
@@ -50,6 +55,16 @@ Component({selector:'channel-settings',template:`
 <h2>設定 第{{w.config.revision}}版</h2>
 <label>名称<input name="name" [value]="w.config.name"></label>
 <label>ジャンル<input name="genre" [value]="w.config.genre"></label>
+<details>
+<summary>企画の選定条件</summary>
+<p>直近の増加または累計の条件を満たす候補を推薦します。現在の自作教材は science.space 用です。</p>
+<label>対象語（カンマ区切り）<input name="keywords" [value]="w.config.keywords.join(', ')"></label>
+<label>除外語（カンマ区切り）<input name="exclude" [value]="w.config.exclude.join(', ')"></label>
+<label>累計再生数の下限<input name="minViews" type="number" required min="1" [value]="w.config.selection?.minViews??100000"></label>
+<label>増加数の下限<input name="minGain" type="number" required min="1" [value]="w.config.selection?.minGain??10000"></label>
+<label>観測間隔の上限（分）<input name="maxMinutes" type="number" required min="1" max="1440" [value]="w.config.selection?.maxMinutes??120"></label>
+<label>同じ切り口を見送る日数<input name="repeatDays" type="number" required min="1" max="30" [value]="w.config.selection?.repeatDays??7"></label>
+</details>
 <label>日本時間（3枠）<input name="times" [value]="w.config.schedule.times.join(', ')"></label>
 <label>月上限（円）<input name="limit" type="number" min="0" [value]="w.config.budget.monthlyLimit"></label>
 <button type="button" (click)="change('save',f)">設定を保存</button>

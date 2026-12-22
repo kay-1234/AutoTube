@@ -120,4 +120,6 @@ with sync_playwright() as p:
     assert api("/channels/space-demo/connection")["grant"]==original
     from three_topics import exercise
     exercise(page,names[0])
+    from selection import exercise_selection
+    exercise_selection(page)
     browser.close()

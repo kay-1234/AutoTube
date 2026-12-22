@@ -2,7 +2,7 @@ using System.Text.Json;
 
 record DraftInput(Guid Job,string Topic,string Scenario);
 record Plan(string Angle,string Fact,string Hypothesis,string Source,Story Story);
-record Draft(DraftInput Input,int Revision,string State,int Attempts,Plan? Plan);
+record Draft(DraftInput Input,int Revision,string State,int Attempts,Plan? Plan,DateTimeOffset? CreatedAt=null);
 
 interface IScriptAdapter {
     string Respond(Topic topic,string scenario,int attempt);
@@ -76,7 +76,7 @@ static class Drafts {
                     }
                 }
                 if(scoped && attempts==0 && expected!=null) return Results.Conflict();
-                var draft=new Draft(input,channel.Revision,plan==null?"blocked":"review",attempts,plan);
+                var draft=new Draft(input,channel.Revision,plan==null?"blocked":"review",attempts,plan,store.Now);
                 ledger.Drafts.Add(input.Job,draft);
                 return Results.Ok(draft);
             });

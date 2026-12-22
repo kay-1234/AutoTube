@@ -4,6 +4,7 @@ record Decision(Choice Choice,DateTimeOffset At);
 record Topic(string Id,string Source,string Term,string Reference,DateTimeOffset At,
              string Genre,long? Views=null,Growth? Growth=null,string[]? Routes=null,Choice? Last=null);
 class Board {
+    public SelectionReport? Selection {get;set;}
     public List<Topic> Manual {get;set;}=[];
     public Dictionary<string,List<Decision>> Decisions {get;set;}=[];
 }
@@ -46,8 +47,23 @@ static class Topics {
         const string decisions=path+"/{topic}/decisions";
         app.MapGet(path,async (string id)=>{
             if (await store.Channel(id) is not Channel c) return Results.NotFound();
-            var items=await Candidates(c,store,await store.Read<Board>(Key(c)));
-            return Results.Ok(new {items,skip=items.Length==0,revision=c.Revision});
+            var board=await store.Read<Board>(Key(c));
+            var items=await Candidates(c,store,board);
+            var selection=board.Selection;
+            if(selection!=null) {
+                var live=await TopicSelection.Evaluate(c,items,store);
+                if(!selection.Matches(live)) selection=null;
+            }
+            return Results.Ok(new {items,skip=items.Length==0,revision=c.Revision,selection});
+        });
+        app.MapPost("/channels/{id}/selections",async (string id,int revision)=>{
+            if(await store.Channel(id) is not Channel c) return Results.NotFound();
+            if(c.Revision!=revision) return Results.Conflict();
+            return await store.Write<Board>(Key(c),async (board,_)=>{
+                var items=await Candidates(c,store,board);
+                board.Selection=await TopicSelection.Evaluate(c,items,store);
+                return Results.Ok(board.Selection);
+            });
         });
         app.MapPost(path,async (string id,Proposal input)=>{
             if (await store.Channel(id) is not Channel c) return Results.NotFound();
@@ -75,7 +91,10 @@ static class Topics {
             return await store.Update<Board>(Key(c),board=>{
                 if (!board.Decisions.TryGetValue(topic,out var log)) board.Decisions[topic]=log=[];
                 if (log.LastOrDefault()?.Choice.Action=="reject") return Results.Conflict();
-                if (log.LastOrDefault()?.Choice!=choice) log.Add(new(choice,store.Now));
+                if (log.LastOrDefault()?.Choice!=choice) {
+                    log.Add(new(choice,store.Now));
+                    board.Selection=null;
+                }
                 return Results.Ok(log.Last());
             });
         });
