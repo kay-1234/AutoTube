@@ -6,6 +6,11 @@ static class Scope {
     static readonly AsyncLocal<Channel?> Selected=new();
     public static string Id=>Selected.Value?.Id??"space-demo";
     public static int Revision=>Selected.Value?.Revision??1;
+    public static async Task InChannel(Channel channel,Func<Task> work) {
+        var previous=Selected.Value;
+        Selected.Value=channel;
+        try { await work(); } finally { Selected.Value=previous; }
+    }
     public static void Use(WebApplication app,FixtureStore store,NpgsqlDataSource db) {
         app.Use(async (ctx,next)=>{
             var route=(ctx.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText??"";

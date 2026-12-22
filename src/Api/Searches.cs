@@ -39,39 +39,45 @@ static class Searches {
                 string.IsNullOrWhiteSpace(query.Term) || query.Term.Length>100 || query.Since>=query.Until)
                 return Results.BadRequest(new {code="invalidQuery",message="地域・語句・期間を確認してください"});
             if (await store.Channel(id) is not Channel channel) return Results.NotFound();
-            return await store.Update<SearchWindow>("youtube", window => {
-                var now = store.Now;
-                if (now>=window.Reset) {
-                    window.Reset=now+interval;
-                    window.Cache.Clear();
-                    window.Subscribers.Clear();
-                    window.Calls=0;
+            return await Collect(channel,query,store,source,limit,interval,"youtube");
+        });
+    }
+
+    public static Task<IResult> Collect(Channel channel,Query query,FixtureStore store,IVideoSource source,
+        int limit,TimeSpan interval,string keyName) {
+        var id=channel.Id;
+        return store.Update<SearchWindow>(keyName, window => {
+            var now = store.Now;
+            if (now>=window.Reset) {
+                window.Reset=now+interval;
+                window.Cache.Clear();
+                window.Subscribers.Clear();
+                window.Calls=0;
+            }
+            var key = System.Text.Json.JsonSerializer.Serialize(query);
+            var subscriber=$"{id}:{channel.Revision}";
+            if (!window.Subscribers.TryGetValue(subscriber,out var keys)) window.Subscribers[subscriber]=keys=[];
+            if (window.Cache.ContainsKey(key) || window.Calls<limit) keys.Add(key);
+            if (window.Cache.TryGetValue(key,out var old)) return Results.Ok(old);
+            if (window.Calls>=limit)
+                return Results.Json(new {code="searchLimit",message="検索枠を消費しました",nextAt=window.Reset},statusCode:429);
+            var found = new List<(Clip Video,string Route)>();
+            var limited=false;
+            foreach (var route in new[]{"date","viewCount"}) {
+                int? cursor=0;
+                while (cursor.HasValue) {
+                    if (window.Calls>=limit) { limited=true; break; }
+                    window.Calls++;
+                    var page=source.Fetch(query,route,cursor.Value);
+                    found.AddRange(page.Items.Select(v=>(v,route)));
+                    cursor=page.Next;
                 }
-                var key = System.Text.Json.JsonSerializer.Serialize(query);
-                var subscriber=$"{id}:{channel.Revision}";
-                if (!window.Subscribers.TryGetValue(subscriber,out var keys)) window.Subscribers[subscriber]=keys=[];
-                if (window.Cache.ContainsKey(key) || window.Calls<limit) keys.Add(key);
-                if (window.Cache.TryGetValue(key,out var old)) return Results.Ok(old);
-                if (window.Calls>=limit)
-                    return Results.Json(new {code="searchLimit",message="検索枠を消費しました",nextAt=window.Reset},statusCode:429);
-                var found = new List<(Clip Video,string Route)>();
-                var limited=false;
-                foreach (var route in new[]{"date","viewCount"}) {
-                    int? cursor=0;
-                    while (cursor.HasValue) {
-                        if (window.Calls>=limit) { limited=true; break; }
-                        window.Calls++;
-                        var page=source.Fetch(query,route,cursor.Value);
-                        found.AddRange(page.Items.Select(v=>(v,route)));
-                        cursor=page.Next;
-                    }
-                }
-                var hits=found.GroupBy(x=>x.Video.Id).Select(g=>new Hit(g.First().Video,
-                    g.First().Video.Seconds is >0 and <=180,g.Select(x=>x.Route).Distinct().ToArray())).ToArray();
-                var result=new SearchResult(hits,window.Calls,limited,window.Reset,now);
-                window.Cache[key]=result;
-                return Results.Ok(result);
-            });
+            }
+            var hits=found.GroupBy(x=>x.Video.Id).Select(g=>new Hit(g.First().Video,
+                g.First().Video.Seconds is >0 and <=180,g.Select(x=>x.Route).Distinct().ToArray())).ToArray();
+            var result=new SearchResult(hits,window.Calls,limited,window.Reset,now);
+            window.Cache[key]=result;
+            return Results.Ok(result);
         });
     }
 }

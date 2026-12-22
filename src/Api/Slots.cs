@@ -22,32 +22,36 @@ partial class Operations {
 }
 
 static class Slots {
+    public static Slot[] Plan(Operations o,Channel c,DateOnly date,DateTimeOffset now) {
+        var zone=TimeZoneInfo.FindSystemTimeZoneById(c.Schedule.Zone);
+        var times=c.Schedule.Times.Select(t=>date.ToDateTime(TimeOnly.ParseExact(t,"HH:mm",CultureInfo.InvariantCulture)))
+            .Select(t=>new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(t,zone))).ToArray();
+        foreach(var slot in o.Day(date).Where(s=>s.State=="planned" && !times.Contains(s.At)))
+            slot.State="retired";
+        foreach(var at in times) {
+            var slot=o.Slots.Values.SingleOrDefault(s=>s.At==at);
+            if(slot==null) {
+                slot=new Slot {At=at,Date=date};
+                o.Slots.Add(slot.Id,slot);
+            }
+            if(slot.State is not ("planned" or "retired")) continue;
+            if(slot.Revision!=c.Revision) slot.Production=null;
+            slot.Revision=c.Revision;
+            slot.Start=at.AddMinutes(-c.Schedule.LeadMinutes);
+            slot.State=at<=now?"missed":"planned";
+        }
+        return o.Day(date);
+    }
+
     public static void Map(WebApplication app,FixtureStore store,NpgsqlDataSource db) {
         app.MapGet("/slots",async (DateOnly date)=>
             Results.Ok((await store.Read<Operations>(Operations.Key)).Day(date)));
         app.MapPost("/slots",async (SlotDate input)=>{
             if(input.Date.Year is <2000 or >2099) return Results.BadRequest();
             var c=(await store.Channel(Scope.Id))!;
-            var zone=TimeZoneInfo.FindSystemTimeZoneById(c.Schedule.Zone);
-            var times=c.Schedule.Times.Select(t=>input.Date.ToDateTime(TimeOnly.ParseExact(t,"HH:mm",CultureInfo.InvariantCulture)))
-                .Select(t=>new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(t,zone))).ToArray();
             return await store.Update<Operations>(Operations.Key,o=>{
                 if(o.Stopped) return Results.Conflict();
-                foreach(var slot in o.Day(input.Date).Where(s=>s.State=="planned" && !times.Contains(s.At)))
-                    slot.State="retired";
-                foreach(var at in times) {
-                    var slot=o.Slots.Values.SingleOrDefault(s=>s.At==at);
-                    if(slot==null) {
-                        slot=new Slot {At=at,Date=input.Date};
-                        o.Slots.Add(slot.Id,slot);
-                    }
-                    if(slot.State is not ("planned" or "retired")) continue;
-                    if(slot.Revision!=c.Revision) slot.Production=null;
-                    slot.Revision=c.Revision;
-                    slot.Start=at.AddMinutes(-c.Schedule.LeadMinutes);
-                    slot.State=at<=o.Now(store)?"missed":"planned";
-                }
-                return Results.Ok(o.Day(input.Date));
+                return Results.Ok(Plan(o,c,input.Date,o.Now(store)));
             });
         });
         app.MapPut("/slots/{id:guid}/production",async (Guid id,Binding input)=>{

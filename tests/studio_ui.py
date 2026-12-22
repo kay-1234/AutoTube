@@ -122,4 +122,6 @@ with sync_playwright() as p:
     exercise(page,names[0])
     from selection import exercise_selection
     exercise_selection(page)
+    from daily import exercise_daily
+    exercise_daily(page)
     browser.close()

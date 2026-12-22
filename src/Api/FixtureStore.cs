@@ -11,6 +11,13 @@ sealed class FixtureStore(NpgsqlDataSource db, TimeProvider clock) {
     public async Task<IResult> Write<T>(string key, Func<T,NpgsqlConnection,Task<IResult>> change) where T:new() {
         await using var connection = await db.OpenConnectionAsync();
         await using var tx = await connection.BeginTransactionAsync();
+        var result=await InTransaction(key,connection,change);
+        await tx.CommitAsync();
+        return result;
+    }
+
+    public static async Task<IResult> InTransaction<T>(string key,NpgsqlConnection connection,
+        Func<T,NpgsqlConnection,Task<IResult>> change) where T:new() {
         await using var cmd = connection.CreateCommand();
         cmd.Parameters.AddWithValue(key);
         cmd.CommandText = "INSERT INTO fixture_state VALUES($1,'{}') ON CONFLICT DO NOTHING";
@@ -21,7 +28,6 @@ sealed class FixtureStore(NpgsqlDataSource db, TimeProvider clock) {
         cmd.Parameters.AddWithValue(JsonSerializer.Serialize(state));
         cmd.CommandText = "UPDATE fixture_state SET body=$2 WHERE id=$1";
         await cmd.ExecuteNonQueryAsync();
-        await tx.CommitAsync();
         return result;
     }
 

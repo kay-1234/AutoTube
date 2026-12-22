@@ -14,9 +14,12 @@ record SelectionReport(int Revision,string[] Selected,Recommendation[] Rows,stri
 
 static class TopicSelection {
     public static async Task<SelectionReport> Evaluate(Channel c,Topic[] items,FixtureStore store,bool excluded) {
-        var rule=c.Selection??new TopicRules();
         var ledger=await store.Read<Ledger>("budget:"+c.Id);
-        var now=store.Now;
+        return Rank(c,items,ledger,store.Now,excluded);
+    }
+
+    public static SelectionReport Rank(Channel c,Topic[] items,Ledger ledger,DateTimeOffset now,bool excluded) {
+        var rule=c.Selection??new TopicRules();
         var recent=ledger.Drafts.Values.Where(d=>d.Plan!=null &&
             (d.CreatedAt==null || d.CreatedAt>now.AddDays(-rule.RepeatDays)))
             .Select(d=>d.Plan!.Angle).ToHashSet(StringComparer.Ordinal);

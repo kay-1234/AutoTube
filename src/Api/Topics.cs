@@ -17,9 +17,9 @@ static class Topics {
     public static async Task<Topic[]> Candidates(Channel c,FixtureStore store,Board board) =>
         (await Load(c,store,board)).Items;
 
-    static async Task<(Topic[] Items,bool Excluded)> Load(Channel c,FixtureStore store,Board board) {
+    public static async Task<(Topic[] Items,bool Excluded)> Load(Channel c,FixtureStore store,Board board,string windowKey="youtube") {
         var topics=new List<Topic>(board.Manual);
-        var window=await store.Read<SearchWindow>("youtube");
+        var window=await store.Read<SearchWindow>(windowKey);
         if (window.Subscribers.TryGetValue($"{c.Id}:{c.Revision}",out var keys)) {
             foreach (var key in keys) {
                 var search=window.Cache[key];
@@ -27,6 +27,8 @@ static class Topics {
                     var v=hit.Video;
                     var growth=(await store.Read<History>("views:"+v.Id)).Read(store.Now).LastOrDefault();
                     if (growth?.Status=="private") continue;
+                    // Simulated days use the fixed catalog, never a later copy of a live view delta.
+                    if(windowKey!="youtube") growth=null;
                     topics.Add(new("yt-"+v.Id,"youtube",v.Title,v.Id,search.ObservedAt,c.Genre,
                         growth==null ? v.Views : growth.Observation.ViewCount,growth,hit.Routes));
                 }

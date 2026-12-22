@@ -2,10 +2,11 @@ import {Component,signal} from '@angular/core';
 import {call as request} from './library.js';
 
 export class Operations {
+  lessons=signal(false);
   scope=signal('space-demo'); ids=signal([]);
   async switchTo(id){
     if(this.busy())return;
-    this.scope.set(id);this.rows.set([]);this.items.set([]);this.info.set(null);this.link.set(null);
+    this.lessons.set(false);this.scope.set(id);this.rows.set([]);this.items.set([]);this.info.set(null);this.link.set(null);
     this.date.set('');this.target.set('');
     await this.run();
   }
@@ -13,6 +14,10 @@ export class Operations {
   error=signal(''); busy=signal(false); target=signal('');
   names={planned:'準備中',missed:'見送り',private:'非公開',scheduled:'予約済み',published:'公開済み',
     interrupted:'通信断',unknown:'送信結果不明',cancelled:'取消済み',cancelPending:'取消確認中',schedulePending:'予約確認中'};
+  dailyNames={waiting:'開始待ち',running:'稼働中',paused:'停止中',revision:'設定版が変わりました。停止して再設定してください。',
+    error:'要確認',render:'制作中',review:'手動承認待ち',permission:'模擬予約の許可待ち',quality:'品質の確認が必要',
+    empty:'収集した対象動画なし',ineligible:'条件に合う教材なし',excluded:'除外語に一致',repeat:'最近制作した教材',
+    duplicate:'制作済み',budget:'予算不足',reconcile:'模擬受信側と照合'};
   jst(value){return new Date(Date.parse(value)+32400000).toISOString().slice(0,16).replace('T',' ');}
   async ngOnInit(){await this.run();}
   async run(action,s,form){
@@ -23,6 +28,11 @@ export class Operations {
     const root='/channels/space-demo/';
     const path='/slots/'+s?.id+'/';
     try{
+      if(action==='enableDaily')await call('/operations/daily',{revision:this.info().revision,minutes:Number(form.value),lessons:true},'PUT');
+      if(action==='disableDaily'){this.lessons.set(false);await call('/operations/daily',undefined,'DELETE');}
+      if(action==='permit')await call('/automation',{ids:[s.id],destination:this.link().destination,
+        daily:3,until:s.at,visibility:'private',terms:true});
+      if(action==='revoke')await call('/automation',undefined,'DELETE');
       if(action==='link'){
         const destination=scope==='space-demo'?'demo-jp':'demo-alt';
         const {state}=await call(root+'authorizations',{destination});
@@ -70,6 +80,21 @@ Component({selector:'operation-page',template:`
 @if(link()?.valid){<strong>接続済み · {{link().destination}}</strong>}
 <div><button (click)="run('link')">疑似連携</button>
 <button class="stop" (click)="run('stop')">{{info()?.stopped?'新規処理を再開':'新規処理を停止'}}</button></div>
+<details>
+<summary>定時制作の設定</summary>
+<p>宇宙教材のみ。対象は {{scope()}} の設定第{{info()?.revision}}版です。承認・予約許可は別に必要です。</p>
+@if(info()?.daily;as d){
+  <strong>{{d.status==='running'||d.status==='waiting'?'定時制作中':'定時制作を保留'}}</strong>
+  <p>{{dailyNames[d.status]}} · {{d.minutes}}分ごとに収集 · 最終確認 {{d.collected?jst(d.collected):'未収集'}}</p>
+  <button [disabled]="busy()" (click)="run('disableDaily')">定時制作を停止</button>
+  <p>停止後も開始済みの編集・既存の予約は残ります。</p>
+  <button [disabled]="busy()" (click)="run('revoke')">このチャンネルの模擬予約許可を解除</button>
+}@else{
+  <label>収集間隔（分）<input #interval type="number" min="1" max="1440" value="60"></label>
+  <label><input type="checkbox" [checked]="lessons()" (change)="lessons.set($event.target.checked)">自作教材の定時制作を許可</label>
+  <button [disabled]="busy()||!lessons()" (click)="run('enableDaily',null,interval)">定時制作を開始</button>
+}
+</details>
 <label>対象日<input type="date" [value]="date()" (change)="date.set($event.target.value)"></label>
 <button (click)="run()">表示</button><button (click)="run('make')">3枠を作成</button>
 <label>宛先<select [value]="target()" (change)="target.set($event.target.value)"><option value="">すべて</option><option>demo-jp</option><option>demo-alt</option></select></label>
@@ -80,6 +105,11 @@ Component({selector:'operation-page',template:`
 <article>
 <h2>{{jst(s.at).slice(11)}}　{{names[s.state]}}</h2>
 <p>制作開始 {{jst(s.start)}}　{{s.warning}}</p>
+@if(s.dailyStatus && s.state==='planned'){<p>定時制作 · {{dailyNames[s.dailyStatus]}}</p>}
+@if(info()?.daily && s.dailyJob && s.dailyStatus==='permission' && production(s)?.approved && link()?.valid){
+  <p>現在の許可をこの1枠に置き換えます。{{link().destination}}・非公開・1日最大3枠・{{jst(s.at)}}まで。</p>
+  <button [disabled]="busy()" (click)="run('permit',s)">この枠だけ模擬予約を許可</button>
+}
 <button (click)="run('pause',s)">{{s.stopped?'枠を再開':'枠を停止'}}</button>
 @if(s.production){<details><summary>制作詳細 · {{production(s)?.state}}</summary>
 {{s.production}}　{{production(s)?.title}}
@@ -87,7 +117,7 @@ Component({selector:'operation-page',template:`
 @else{<video controls preload="none" [src]="'/productions/'+s.production+'/files/video.mp4?workspace='+scope()"></video>}</details>}
 @if(s.state==='planned'&&!s.stopped&&!info()?.stopped&&!info()?.paused){
 <form #f><label>制作を選択<select name="production"><option value="">選択してください</option>
-@for(i of items();track i.id){@if(i.state==='complete'){<option [value]="i.id">{{i.title}} · {{i.id.slice(0,6)}}</option>}}</select></label>
+@for(i of items();track i.id){@if(i.state==='complete'){<option [value]="i.id" [selected]="i.id===s.dailyJob && i.id===s.production">{{i.title}} · {{i.id.slice(0,6)}}</option>}}</select></label>
 <label>子ども向け<select name="kids"><option value="">未判定</option><option value="no">いいえ</option><option value="yes">はい</option></select></label>
 <label><input name="checked" type="checkbox">出典・権利・合成表示を確認</label>
 <button type="button" (click)="run('approve',s,f)">手動承認</button></form>}

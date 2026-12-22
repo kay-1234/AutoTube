@@ -9,6 +9,18 @@ static class Edits {
     const string path="/productions/{id:guid}";
     static readonly JsonSerializerOptions Web=JsonSerializerOptions.Web;
 
+    // Parameters 1–3 are production ID, channel and revision.
+    public static async Task<bool> Insert(NpgsqlCommand cmd,Plan plan,Motion task,Guid charge,Evidence evidence,int width) {
+        cmd.Parameters.AddWithValue(JsonSerializer.Serialize(new {plan,task.Seconds,task.Draft,charge,evidence.MissingAudio},Web));
+        cmd.Parameters.AddWithValue(JsonSerializer.Serialize(evidence,Web));
+        cmd.Parameters.AddWithValue(width);
+        cmd.CommandText="""
+            INSERT INTO productions(id,channel,revision,recipe,evidence,caption_width)
+            VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6) ON CONFLICT DO NOTHING
+            """;
+        return await cmd.ExecuteNonQueryAsync()==1;
+    }
+
     public static void Map(IEndpointRouteBuilder app,FixtureStore store,NpgsqlDataSource db,bool scoped=false) {
         app.MapPost(path+"/edits",async (Guid id,Evidence evidence)=>{
             if (await store.Channel(Scope.Id) is not {} c) return Results.Conflict();
@@ -31,14 +43,7 @@ static class Edits {
                 var quote=new Quote(charge,c.Revision,draft.Plan.Story.Scenes.Length+1,"fixture");
                 var reservation=ledger.Reserve(quote,c,store.Now);
                 if (reservation?.State!="reserved") return Results.Conflict(new {code="budget"});
-                cmd.Parameters.AddWithValue(JsonSerializer.Serialize(new {draft.Plan,task.Seconds,task.Draft,charge,evidence.MissingAudio},Web));
-                cmd.Parameters.AddWithValue(JsonSerializer.Serialize(evidence,Web));
-                cmd.Parameters.AddWithValue(ledger.CaptionWidth);
-                cmd.CommandText="""
-                    INSERT INTO productions(id,channel,revision,recipe,evidence,caption_width)
-                    VALUES($1,$2,$3,$4::jsonb,$5::jsonb,$6) ON CONFLICT DO NOTHING
-                    """;
-                if (await cmd.ExecuteNonQueryAsync()!=1) {
+                if (!await Insert(cmd,draft.Plan,task,charge,evidence,ledger.CaptionWidth)) {
                     ledger.Entries.Remove(reservation);
                     return Results.Conflict(new {code="duplicate"});
                 }

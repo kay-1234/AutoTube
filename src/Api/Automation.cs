@@ -17,7 +17,7 @@ partial class Operations {
 }
 
 static class Automation {
-    static string Stamp(LibraryItem item)=>$"{item.Id}/{item.Edition}/{item.Fingerprint}";
+    public static string Stamp(LibraryItem item)=>$"{item.Id}/{item.Edition}/{item.Fingerprint}";
     public static void Map(WebApplication app,FixtureStore store,NpgsqlDataSource db) {
         const string path="/automation";
         app.MapGet(path,async ()=>{
@@ -63,6 +63,8 @@ static class Automation {
                     items.Any(x=>o.Consent.Targets.GetValueOrDefault(x.Key)!=Stamp(x.Value))) return Results.Ok(new {state="manual",scheduled});
                 foreach(var (id,item) in items) {
                     var s=o.Slots[id];
+                    // Timer-managed jobs require an independent manual review.
+                    if(s.DailyJob!=null) continue;
                     if(o.Consent.Targets.GetValueOrDefault(id)!=Stamp(item) || o.Paused(s) || s.Production!=item.Id ||
                        s.State!="planned" || s.Revision!=c.Revision || s.At<=o.Now(store) || s.At>o.Consent.Input.Until ||
                        o.Day(s.Date).Count(x=>x.Session!=null)>=o.Consent.Input.Daily ||
