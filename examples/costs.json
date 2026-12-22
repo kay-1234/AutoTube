@@ -1,0 +1,26 @@
+{
+  "version": "planning-2026-12-23",
+  "checked": "2026-12-23",
+  "currency": "USD",
+  "models": {
+    "script": "gpt-5.4-nano",
+    "image": "gen4_image 720p",
+    "video": "gen4_turbo",
+    "speech": "ja-JP-Chirp3-HD-Aoede"
+  },
+  "usd": {
+    "inputMillion": "0.20",
+    "outputMillion": "1.25",
+    "image": "0.05",
+    "videoSecond": "0.05",
+    "speechMillion": "30"
+  },
+  "freeSpeechCharacters": 1000000,
+  "perShort": {"inputTokens": 2000, "outputTokens": 1000, "images": 6, "characters": 150},
+  "source": {
+    "script": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+    "image": "https://docs.dev.runwayml.com/guides/pricing/",
+    "video": "https://docs.dev.runwayml.com/guides/pricing/",
+    "speech": "https://cloud.google.com/text-to-speech/pricing"
+  }
+}

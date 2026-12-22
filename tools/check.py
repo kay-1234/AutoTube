@@ -67,6 +67,8 @@ def links():
 
 
 if __name__ == "__main__":
+    import subprocess, sys
+    subprocess.run([sys.executable, str(ROOT / "tests/test_costs.py")], check=True)
     examples()
     count = backlog()
     links()
