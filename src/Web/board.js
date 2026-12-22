@@ -9,6 +9,23 @@ export class Board {
   loading=signal(false);
   sources={rss:'Google Trends',youtube:'YouTube',manual:'手入力','x-count':'X 件数','x-region':'X 地域'};
   ids=signal([]); id=signal('space-demo'); revision=signal(0);
+  selection=signal(null);
+  skipReasons={empty:'直近24時間に選定できる動画がありません。収集結果を確認してください。',
+    ineligible:'推薦条件を満たす動画がありません。各候補の見送り理由を確認してください。',
+    excluded:'除外語に一致したため、対象動画が残りませんでした。'};
+  reasons={growth:'直近増加',popular:'累計上位',keyword:'対象語なし',genre:'ジャンル対象外',
+    unsupported:'教材の出典なし',repeat:'同じ切り口の台本あり',accepted:'採用済み',held:'手動保留',
+    below:'条件未達',stale:'観測期限切れ'};
+  evidence(id){return this.items().find(t=>t.id===id);}
+  details(id){return this.selection()?.rows.find(x=>x.id===id);}
+  selectTopics(){return this.run(async()=>{
+    this.selection.set(null);
+    await call(this.path('/selections'),{});
+    const snapshot=await call(this.path('/topics'));
+    this.items.set(snapshot.items);
+    this.selection.set(snapshot.selection);
+    if(!snapshot.selection)this.error.set('観測が更新されました。再度選定してください。');
+  });}
   work=signal({}); notice=signal('');
   items=signal([]); error=signal('');
   labels={accept:'採用済み',hold:'保留済み'};
@@ -25,12 +42,13 @@ export class Board {
   }
   ngOnInit(){this.open(this.id());}
   open(id){return this.run(async()=>{
-    this.work.set({});this.notice.set('');this.items.set([]);this.revision.set(0);this.id.set(id);
+    this.selection.set(null);this.work.set({});this.notice.set('');this.items.set([]);this.revision.set(0);this.id.set(id);
     this.ids.set(await call('/workspaces'));
     const result=await call('/channels/'+id+'/topics');
-    this.items.set(result.items);this.revision.set(result.revision);
+    this.selection.set(result.selection??null);this.items.set(result.items);this.revision.set(result.revision);
   });}
   collect(){return this.run(async()=>{
+    this.selection.set(null);
     this.notice.set('');
     const limits=[];
     for(const term of ['月','星']){
@@ -56,6 +74,7 @@ export class Board {
   });}
   refresh(data,suffix='',topic){return this.run(async()=>{
     await call(this.path('/topics'+suffix),data);
+    this.selection.set(null);
     if(topic && data.action!=='accept')this.update(topic,null);
     this.items.set((await call(this.path('/topics'))).items);
   });}
@@ -63,6 +82,7 @@ export class Board {
     if(this.work()[topic])return;
     const draft=await call(this.studio()+'/drafts',{job:crypto.randomUUID(),topic,scenario:'normal'});
     if(!draft.plan || draft.input.topic!==topic || draft.plan.source!==topic.slice(3))throw Error();
+    this.selection.set(null);
     this.update(topic,{draft,checked:false});
   });}
   prepare(topic){return this.run(async()=>{
@@ -104,7 +124,19 @@ Component({selector:'topic-board',template:`
 <p>{{id()}} · 設定版 {{revision()}}</p>
 <p>直近24時間 · 日本時間 ／ 月・月の軌道・星の自作教材・模擬制作</p>
 <fieldset [disabled]="loading() || !revision()">
-<button (click)="collect()" [disabled]="loading()">収集サンプルを表示</button><br>
+<button (click)="collect()" [disabled]="loading()">収集サンプルを表示</button>
+<button (click)="selectTopics()">候補を自動選定</button>
+@if(selection();as report){
+  <section aria-label="選定結果">
+    @if(report.skip){<strong>今回は見送り</strong><p>{{skipReasons[report.skipReason]}}</p>}
+    @else{
+      <strong>推薦 {{report.selected.length}}件</strong>
+      <ol>@for(id of report.selected;track id){<li>{{evidence(id)?.term}}</li>}</ol>
+      <p>推薦は未承認です。下の各候補で出典と採否を確認してください。</p>
+    }
+  </section>
+}
+<br>
 <input #name aria-label="企画名" placeholder="企画名" maxlength="120">
 <button (click)="refresh({term:name.value})">追加</button>
 <p role="status">{{notice()}}</p>
@@ -116,6 +148,15 @@ Component({selector:'topic-board',template:`
     @if(t.source==='youtube'){
       <p>{{t.routes.includes('date')?'新着':''}}{{t.routes.length>1?' / ':''}}{{t.routes.includes('viewCount')?'人気':''}}</p>
       <p>累計 {{count(t.views)}}</p><strong>{{change(t.growth)}}</strong>
+    }
+    @if(details(t.id);as row){
+      <aside>
+        <b>{{selection().selected.includes(t.id)?'推薦':'見送り'}}</b>
+        @for(code of row.reasons;track code){<span>　{{reasons[code]}}</span>}
+        @for(id of row.sources;track id){
+          @if(evidence(id);as peer){<p>同じ語の出典　{{sources[peer.source]}} · {{time(peer.at)}} · {{peer.reference}}</p>}
+        }
+      </aside>
     }
     @if(t.last){<strong>{{labels[t.last.action]}}</strong>　{{t.last.reason}}}
     <div><input #why aria-label="理由" placeholder="判断の理由" maxlength="300">
@@ -147,6 +188,7 @@ Component({selector:'topic-board',template:`
 } @empty {<p>候補なし。制作を見送ります。</p>}
 </fieldset>
 `,styles:[`
+aside{margin-top:12px;padding:10px;border-left:3px solid #12665e;background:#edf7f5}
 fieldset{min-width:0;border:0;padding:0;margin:0}
 select{max-width:100%;padding:8px;border:1px solid #bccbd6;border-radius:8px}
 section{background:#e8f6f3;border-radius:14px;padding:14px;margin-top:16px}

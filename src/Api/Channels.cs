@@ -9,10 +9,10 @@ record Content(int Seconds, int GeneratedSeconds, string Voice, string Captions)
 record Sources(bool Youtube, bool Trends, bool X);
 record Publishing(string Mode, bool DryRun, string? TargetChannelId, string? CredentialRef);
 record Channel(string Id, int Revision, string Name, string Genre, string Locale, string[] Keywords,
-    string[] Exclude, Sources Sources, Schedule Schedule, Content Content, Budget Budget, Publishing Publishing) {
+    string[] Exclude, Sources Sources, Schedule Schedule, Content Content, Budget Budget, Publishing Publishing, TopicRules? Selection=null) {
     public bool Valid(string id) =>
         id == Id && Regex.IsMatch(id, @"\A[a-z0-9-]{1,64}\z") && Revision is >= 0 and < int.MaxValue &&
-        Keywords is {Length: >0} && Exclude != null &&
+        Keywords is {Length: >0} && Exclude != null && (Selection==null || Selection.Valid()) &&
         Schedule is { Zone: "Asia/Tokyo", Times.Length: 3, LeadMinutes: >=0 } &&
         Schedule.Times.Distinct().Count() == 3 &&
         Schedule.Times.All(t => TimeOnly.TryParseExact(t,"HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out _)) &&
