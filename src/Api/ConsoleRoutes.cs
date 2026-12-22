@@ -5,7 +5,7 @@ static class ConsoleRoutes {
             var ops=await store.Read<Operations>(Operations.Key);
             var global=await store.Read<Operations>("operations:space-demo");
             var local=await store.Read<Ledger>("budget:"+Scope.Id);
-            return Results.Ok(new {stopped=global.Stopped,paused=local.Paused,name=(await store.Channel(Scope.Id))!.Name,now=ops.Now(store),
+            return Results.Ok(new {ops.Daily,revision=Scope.Revision,stopped=global.Stopped,paused=local.Paused,name=(await store.Channel(Scope.Id))!.Name,now=ops.Now(store),
                 external=ops.Slots.Values.Where(s=>s.State is "scheduled" or "cancelPending" or "schedulePending")});
         });
         app.MapPost("/operations/stop",(StopRequest data)=>store.Update<Operations>("operations:space-demo",o=>{

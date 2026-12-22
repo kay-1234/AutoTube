@@ -22,19 +22,23 @@ static class Ordering {
             }
             var id=explicitId??selected.FirstOrDefault()??"space-demo";
             var global=route=="/operations/stop";
-            await using var conn=await locks.OpenConnectionAsync(ctx.RequestAborted);
-            await using var tx=await conn.BeginTransactionAsync(ctx.RequestAborted);
-            await using var cmd=conn.CreateCommand();
-            cmd.CommandText=global?"SELECT pg_advisory_xact_lock(35::bigint)":
-                "SELECT pg_advisory_xact_lock_shared(35::bigint)";
-            await cmd.ExecuteNonQueryAsync(ctx.RequestAborted);
-            if(!global) {
-                cmd.CommandText="SELECT pg_advisory_xact_lock(35,hashtext($1))";
-                cmd.Parameters.AddWithValue(id);
-                await cmd.ExecuteNonQueryAsync(ctx.RequestAborted);
-            }
-            await next();
-            await tx.CommitAsync();
+            await Locked(locks,id,global,ctx.RequestAborted,next);
         });
+    }
+
+    public static async Task Locked(NpgsqlDataSource locks,string id,bool global,CancellationToken token,Func<Task> next) {
+        await using var conn=await locks.OpenConnectionAsync(token);
+        await using var tx=await conn.BeginTransactionAsync(token);
+        await using var cmd=conn.CreateCommand();
+        cmd.CommandText=global?"SELECT pg_advisory_xact_lock(35::bigint)":
+            "SELECT pg_advisory_xact_lock_shared(35::bigint)";
+        await cmd.ExecuteNonQueryAsync(token);
+        if(!global) {
+            cmd.CommandText="SELECT pg_advisory_xact_lock(35,hashtext($1))";
+            cmd.Parameters.AddWithValue(id);
+            await cmd.ExecuteNonQueryAsync(token);
+        }
+        await next();
+        await tx.CommitAsync();
     }
 }

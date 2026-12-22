@@ -7,6 +7,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.RespectRequir
 await using var db = NpgsqlDataSource.Create(Database.Connection);
 var store = new FixtureStore(db,TimeProvider.System);
 builder.Services.AddHostedService(_=>new ViewCleanup(db,store));
+builder.Services.AddHostedService(_=>new DailyWorker(db,store,builder.Configuration));
 var app = builder.Build();
 await Channels.Map(app, db);
 await using var schema = db.CreateCommand("CREATE TABLE IF NOT EXISTS fixture_state(id text PRIMARY KEY,body text NOT NULL)");
@@ -35,6 +36,7 @@ Workspaces.Map(app,store,db);
 ObjectLinks.Map(app,store,db);
 Library.Map(app,store,db);
 Slots.Map(app,store,db);
+DailyWorker.Map(app,store);
 Uploads.Map(app,store,db);
 Scheduling.Map(app,store,db);
 app.MapPost("/stories/validate", (Story story) => {
