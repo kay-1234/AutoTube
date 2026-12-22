@@ -22,7 +22,11 @@ export class Library {
     if(this.busy()||this.closed)return;
     this.busy.set(true);this.note.set('');
     try{await work();}
-    catch{
+    catch(error){
+      if(error.message==='422'){
+        this.note.set('タイトル、説明、未来の公開日時、区分と合成表示を確認してください。');
+        return;
+      }
       this.link.set(null);this.items.set([]);
       this.note.set('状態を確認できません。対象を確認して検索し直してください。設定版、認可、品質、停止状態、日時も確認してください。');
     }finally{this.busy.set(false);}
@@ -89,7 +93,7 @@ Component({selector:'video-library',template:`
 <input aria-label="検索" placeholder="タイトル・制作 ID" #q><button (click)="load(q.value)">検索</button>
 <button (click)="connect()">疑似連携 · {{destination()}}</button>
 <p>宛先　{{link()?.valid?link().destination:'未接続'}}　/　非公開・手動承認</p>
-<p role="status">{{note()}}</p>
+<p role="status" aria-live="polite">{{note()}}</p>
 @for(item of items();track item.id+link()?.grant+item.edition+item.compatible+item.last?.recorded){
 <article>
 <section>
