@@ -6,9 +6,14 @@ partial class Operations {
     public Consent? Consent {get;set;}
     public List<Consent> Consents {get;set;}=[];
     public List<DateTimeOffset> Revoked {get;set;}=[];
+    public bool DistinctProductions(Guid[] ids) {
+        var seen=new HashSet<Guid>();
+        return ids is {Length:>0 and <=3} && ids.All(id=>
+            Slots.GetValueOrDefault(id)?.Production is Guid job && seen.Add(job));
+    }
     public bool Enabled(FixtureStore store)=>Consent is {Input.Terms:true,Input.Visibility:"private"} c &&
         c.Grant==Link?.Id && c.Input.Destination==Link.Destination && c.Revision==Scope.Revision &&
-        Valid(store,c.Revision) && c.Input.Until>Now(store);
+        DistinctProductions(c.Input.Ids) && Valid(store,c.Revision) && c.Input.Until>Now(store);
 }
 
 static class Automation {
@@ -37,6 +42,7 @@ static class Automation {
                 if(!o.Valid(store,Scope.Revision) || o.Link?.Destination!=input.Destination ||
                    input.Until<=o.Now(store) || input.Until>o.Now(store).AddDays(7) ||
                    items.Any(x=>o.Slots[x.Key].Production!=x.Value.Id)) return Results.Conflict();
+                if(!o.DistinctProductions(input.Ids)) return Results.UnprocessableEntity();
                 o.Consent=new(input,o.Link!.Id,Scope.Revision,items.ToDictionary(x=>x.Key,x=>Stamp(x.Value)),o.Now(store));
                 o.Consents.Add(o.Consent);
                 return Results.Ok(o.Consent);
@@ -46,16 +52,15 @@ static class Automation {
             var prior=await store.Read<Operations>(Operations.Key);
             var c=(await store.Channel(Scope.Id))!;
             var ledger=await store.Read<Ledger>("budget:"+Scope.Id);
-            var month=store.Now.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM");
-            var held=ledger.Paused || (await store.Read<Operations>("operations:space-demo")).Stopped ||
-                ledger.Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)>=c.Budget.MonthlyLimit;
+            var held=!ledger.CanSend(c,store.Now) || (await store.Read<Operations>("operations:space-demo")).Stopped;
             var items=new Dictionary<Guid,LibraryItem>();
-            if(prior.Consent!=null)
+            if(!held && prior.Enabled(store) && prior.Consent!=null)
                 foreach(var id in prior.Consent.Input.Ids)
                     if(await Uploads.Item(id,store,db) is {Ready:true} item) items[id]=item;
             return await store.Update<Operations>(Operations.Key,o=>{
                 var scheduled=0;
-                if(held || !o.Enabled(store) || o.Consent==null) return Results.Ok(new {state="manual",scheduled});
+                if(held || !o.Enabled(store) || o.Consent==null || items.Count!=o.Consent.Input.Ids.Length ||
+                    items.Any(x=>o.Consent.Targets.GetValueOrDefault(x.Key)!=Stamp(x.Value))) return Results.Ok(new {state="manual",scheduled});
                 foreach(var (id,item) in items) {
                     var s=o.Slots[id];
                     if(o.Consent.Targets.GetValueOrDefault(id)!=Stamp(item) || o.Paused(s) || s.Production!=item.Id ||

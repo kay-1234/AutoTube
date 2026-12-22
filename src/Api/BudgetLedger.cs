@@ -10,6 +10,10 @@ partial class Ledger {
     public DateTimeOffset? XRetryAt {get;set;}
     public Dictionary<Guid,XRequest> XRequests {get;set;}=[];
     public List<Topic> XTopics {get;set;}=[];
+    public bool CanSend(Channel c,DateTimeOffset now) {
+        var month=now.ToOffset(TimeSpan.FromHours(9)).ToString("yyyy-MM",System.Globalization.CultureInfo.InvariantCulture);
+        return !Paused && Entries.Where(e=>e.Month==month).Sum(e=>e.Actual??e.Estimate)<c.Budget.MonthlyLimit;
+    }
     public Entry? Find(Guid job,int attempt)=>Entries.SingleOrDefault(e=>e.Job==job && e.Attempt==attempt);
 
     public Entry? Reserve(Quote q,Channel channel,DateTimeOffset now) {

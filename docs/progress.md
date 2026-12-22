@@ -202,3 +202,11 @@ feat/at-34 → feat/isolated-walkthrough。先行 #75 CI成功（復元含む）
 統合後は main を基点に [実装範囲と本番前の課題](implementation.md) の先頭から再開する。外部API・実投稿・従量課金はいずれも保留。開発版は fixture、dryRun、手動承認で検証する。
 
 統合レビューで、素材リンクの有効期限が他チャンネルの仮想時計に連動する点と、既定チャンネル専用の制作経路に別の workspace を指定できる点を修正。tests/objects.py で所有元の時計だけを進めた期限切れ、誤った指定の拒否、制作ジョブが増えないことを確認する。別チャンネルの制作には /workspaces/{scope}/jobs を使う。
+
+### AT-35 更新順序のDB保証と重複送信防止（検証中）
+
+main → feat/at-35。Refs #78。origin/main 0ceddc0 基点。主担当がECC調査・テスト先行・API設計・差分レビューを実施。修正前にDB待機の迂回、予算消尽後の予約成功、重複制作の同意受理を再現。APIビルド成功。tests/concurrency.py、budget.py、jobs.pyの最終結果とCIは保存時点で未確認。既存同意の重複保留を含む。実接続・実投稿なし。再開はこのブランチで検証後、AT-36（#79）へ。
+
+#### AT-35　PR #80 保存後の確認
+
+feat/at-35 の 2afff09 で API・Worker ビルド、一時 PostgreSQL で tests/concurrency.py、tests/budget.py、tests/jobs.py 成功。並行テストの同期にはローカルの libpq 補助を使用。新規同意の重複拒否、旧データの保留、承認・認可・品質・設定失効、上限到達、停止中の取消・照合を確認。check.py、check_ecc.py、差分検査成功。CI の Compose 版は利用者確認、待機なし。次回は #80 の最新CIと差分を確認し、失敗時は同PRで修正。その後 feat/at-35 先端から feat/at-36 を作成し #79 へ。tests/objects.py の既定経路の誤指定拒否を維持する。
