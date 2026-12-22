@@ -41,35 +41,39 @@ static class Workspaces {
                 return Results.Ok(new {l.Paused});
             });
         });
-        app.MapPost(path+"/jobs",async (string scope,StartJob job)=>{
-            if(job.Key==Guid.Empty || await store.Channel(scope) is not Channel c) return Results.BadRequest();
-            if((await store.Read<Operations>(Operations.Key)).Stopped) return Results.Conflict();
-            return await store.Write<Ledger>("budget:"+scope,async (ledger,conn)=>{
-                if(ledger.Paused) return Results.Conflict();
-                await using var cmd=conn.CreateCommand();
-                cmd.Parameters.AddWithValue(job.Key);
-                cmd.CommandText="SELECT channel FROM productions WHERE id=$1";
-                if(await cmd.ExecuteScalarAsync() is string prior)
-                    return prior==scope?Results.Ok(job):Results.Conflict();
-                if(ledger.Find(job.Key,0)!=null) return Results.Conflict();
-                var entry=ledger.Reserve(new(job.Key,c.Revision,7,"fixture"),c,store.Now);
-                if(entry?.State!="reserved") return Results.Conflict(new {code="budget"});
-                cmd.Parameters.AddWithValue(scope);
-                cmd.Parameters.AddWithValue(c.Revision);
-                cmd.Parameters.AddWithValue(ledger.CaptionWidth);
-                cmd.CommandText="INSERT INTO productions(id,channel,revision,caption_width) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING";
-                if(await cmd.ExecuteNonQueryAsync()!=1) {
-                    ledger.Entries.Remove(entry);
-                    return Results.Conflict();
-                }
-                ledger.Settle(job.Key,0,entry.Estimate);
-                return Results.Ok(job);
-            });
-        });
+        app.MapPost(path+"/jobs",(string scope,StartJob job)=>Start(store,scope,job));
         app.MapGet(path+"/jobs/{id:guid}/assets",async (string scope,Guid id)=>{
             await using var cmd=db.Sql("SELECT stage FROM productions WHERE id=$1 AND channel=$2",id,scope);
             if(await cmd.ExecuteScalarAsync() is not int stage) return Results.NotFound();
             return Results.Ok(Fixture.Store.List(new(scope,id,stage==4?2:1)));
+        });
+    }
+
+    public static async Task<IResult> Start(FixtureStore store,string scope,StartJob job,bool legacy=false) {
+        if(job.Key==Guid.Empty || await store.Channel(scope) is not Channel c) return Results.BadRequest();
+        if(legacy && c.Revision!=1) return Results.Conflict();
+        IResult Accepted()=>legacy?Results.Ok(new {id=job.Key}):Results.Ok(job);
+        if((await store.Read<Operations>(Operations.Key)).Stopped) return Results.Conflict();
+        return await store.Write<Ledger>("budget:"+scope,async (ledger,conn)=>{
+            if(ledger.Paused) return Results.Conflict();
+            await using var cmd=conn.CreateCommand();
+            cmd.Parameters.AddWithValue(job.Key);
+            cmd.CommandText="SELECT channel FROM productions WHERE id=$1";
+            if(await cmd.ExecuteScalarAsync() is string prior)
+                return prior==scope?Accepted():Results.Conflict();
+            if(ledger.Find(job.Key,0)!=null) return Results.Conflict();
+            var entry=ledger.Reserve(new(job.Key,c.Revision,7,"fixture"),c,store.Now);
+            if(entry?.State!="reserved") return Results.Conflict(new {code="budget"});
+            cmd.Parameters.AddWithValue(scope);
+            cmd.Parameters.AddWithValue(c.Revision);
+            cmd.Parameters.AddWithValue(ledger.CaptionWidth);
+            cmd.CommandText="INSERT INTO productions(id,channel,revision,caption_width) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING";
+            if(await cmd.ExecuteNonQueryAsync()!=1) {
+                ledger.Entries.Remove(entry);
+                return Results.Conflict();
+            }
+            ledger.Settle(job.Key,0,entry.Estimate);
+            return Accepted();
         });
     }
 }

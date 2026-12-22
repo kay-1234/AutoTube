@@ -8,7 +8,7 @@ static class Productions {
         return Fixture.Edition(id) with {Channel=Scope.Id,Version=await cmd.ExecuteScalarAsync() is 4 ? 2 : 1};
     }
 
-    public static async Task Map(WebApplication app, NpgsqlDataSource db) {
+    public static async Task Map(WebApplication app, NpgsqlDataSource db,FixtureStore store) {
         await using var migrate = db.CreateCommand("""
             CREATE TABLE IF NOT EXISTS productions(
               id uuid PRIMARY KEY, channel text NOT NULL, revision int NOT NULL,
@@ -46,12 +46,7 @@ static class Productions {
         app.MapPost("/productions", async (Order order) => {
             if (order.Key == Guid.Empty || order.ChannelId != "space-demo" || order.Revision != 1)
                 return Results.BadRequest();
-            await using var insert = db.Sql("""
-                INSERT INTO productions(id,channel,revision,caption_width) VALUES($1,$2,$3,
-                    coalesce((SELECT (body::jsonb->>'CaptionWidth')::int FROM fixture_state WHERE id='budget:'||$2),12)) ON CONFLICT DO NOTHING
-                """,order.Key,order.ChannelId,order.Revision);
-            await insert.ExecuteNonQueryAsync();
-            return Results.Ok(new {id=order.Key});
+            return await Workspaces.Start(store,order.ChannelId,new(order.Key),legacy:true);
         });
         app.MapGet("/productions/{id:guid}", async (Guid id) => {
             await using var read = db.Sql("""

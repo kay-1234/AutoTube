@@ -35,8 +35,10 @@ static class Scheduling {
     public static void Map(WebApplication app,FixtureStore store,NpgsqlDataSource db) {
         async Task<IResult> Send(Guid id,ScheduleInput input,bool cancel) {
             if(input.Outcome is not ("ok" or "lost" or "notReached" or "failed")) return Results.BadRequest();
-            var item=await Uploads.Item(id,store,db);
+            var item=cancel?null:await Uploads.Item(id,store,db);
             var channel=(await store.Channel(Scope.Id))!;
+            if(!cancel && !(await store.Read<Ledger>("budget:"+Scope.Id)).CanSend(channel,store.Now))
+                return Results.Conflict(new {code="budget"});
             return await store.Update<Operations>(Operations.Key,o=>{
                 if(!o.Slots.TryGetValue(id,out var s)) return Results.NotFound();
                 if(s.State is "schedulePending" or "cancelPending") return Results.Json(s,statusCode:202);

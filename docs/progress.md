@@ -202,3 +202,7 @@ feat/at-34 → feat/isolated-walkthrough。先行 #75 CI成功（復元含む）
 統合後は main を基点に [実装範囲と本番前の課題](implementation.md) の先頭から再開する。外部API・実投稿・従量課金はいずれも保留。開発版は fixture、dryRun、手動承認で検証する。
 
 統合レビューで、素材リンクの有効期限が他チャンネルの仮想時計に連動する点と、既定チャンネル専用の制作経路に別の workspace を指定できる点を修正。tests/objects.py で所有元の時計だけを進めた期限切れ、誤った指定の拒否、制作ジョブが増えないことを確認する。別チャンネルの制作には /workspaces/{scope}/jobs を使う。
+
+### AT-35 更新順序のDB保証と重複送信防止（検証中）
+
+main → feat/at-35。Refs #78。origin/main 0ceddc0 基点。主担当がECC調査・テスト先行・API設計・差分レビューを実施。修正前にDB待機の迂回、予算消尽後の予約成功、重複制作の同意受理を再現。APIビルド成功。tests/concurrency.py、budget.py、jobs.pyの最終結果とCIは保存時点で未確認。既存同意の重複保留を含む。実接続・実投稿なし。再開はこのブランチで検証後、AT-36（#79）へ。

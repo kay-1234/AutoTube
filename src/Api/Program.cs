@@ -19,7 +19,7 @@ BudgetLedger.Map(app,store);
 XFixtures.Map(app,store);
 Drafts.Map(app,store,new FixedScript());
 Motions.Map(app,store);
-await Productions.Map(app, db);
+await Productions.Map(app, db,store);
 Edits.Map(app,store,db);
 Connections.Map(app,store);
 Automation.Map(app,store,db);
@@ -40,6 +40,7 @@ app.MapPost("/stories/validate", (Story story) => {
 app.UseDefaultFiles();
 app.UseStaticFiles();
 await Access.Map(app,db);
+Ordering.Use(app);
 Scope.Use(app,store,db);
 ConsoleRoutes.Map(app,store);
 app.MapGet("/health/ready", async () => {
