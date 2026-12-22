@@ -1,4 +1,6 @@
-from studio import channel
+from studio import channel,prepare,wait
+from datetime import datetime,timedelta,timezone
+from uuid import uuid4
 from api import api,sign_in
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
@@ -45,4 +47,75 @@ with sync_playwright() as p:
         assert len(items)==1 and items[0]["id"]!=previous
         previous=items[0]["id"]
         assert len(api("/channels/"+name+"/reservations"))==3
+    # A dedicated silent first edition, separate from the normal studio runs.
+    silent=channel()
+    prepare(silent)
+    root=f"/workspaces/{silent}/revisions/2"
+    key=str(uuid4())
+    api(root+"/drafts",dict(job=key,topic="yt-moon",scenario="normal"))
+    task=api(root+"/drafts/"+key+"/motions",dict(mode="intro",timeout=False))["task"]
+    path="/productions/"+task
+    api(root+path+"/edits",dict(sourceVerified=True,rightsKnown=True,disclosed=True,missingAudio=True))
+    wait(path+"?workspace="+silent)
+    baseline=api("/library?workspace="+names[0])
+    original=api("/channels/space-demo/connection")["grant"]
+    click("ライブラリ")
+    picker=page.get_by_label("ライブラリのチャンネル")
+    picker.select_option(silent)
+    row=page.locator("article").filter(has_text=task)
+    expect(row.get_by_role("button",name="承認",exact=True)).to_be_disabled()
+    with page.expect_response("**/repairs") as response:
+        click("音声を再編集")
+    assert response.value.ok
+    expect(row).to_contain_text("第 2 版",timeout=240000)
+    expect(row).to_contain_text("品質確認済み")
+    expect(row.get_by_role("button",name="音声を再編集")).to_have_count(0)
+    row.get_by_text("初版と比較").click()
+    for i,version in enumerate([2,1]):
+        src=row.locator("video").nth(i).get_attribute("src")
+        assert "workspace="+silent in src and "version="+str(version) in src
+    with page.expect_download() as download:
+        row.get_by_role("link",name="字幕を保存").click()
+    assert "夜空" in download.value.path().read_text()
+    click("疑似連携 · demo-alt")
+    expect(page.get_by_text("宛先　demo-alt",exact=False)).to_be_visible()
+    when=(datetime.now(timezone(timedelta(hours=9)))+timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+    row.get_by_label("公開日時").fill(when)
+    row.get_by_label("判断理由").fill("音声を再確認")
+    click("承認")
+    expect(page.get_by_role("status")).to_contain_text("区分と合成表示")
+    expect(row.get_by_label("判断理由")).to_have_value("音声を再確認")
+    assert api(path+"/reviews?workspace="+silent)==[]
+    row.get_by_label("子ども向け").select_option("no")
+    row.get_by_label("合成表示").check()
+    click("承認")
+    expect(row).to_contain_text("承認済み")
+    row.get_by_label("タイトル").fill("月の新版")
+    click("編集保存")
+    expect(row.get_by_role("heading")).to_have_text("月の新版")
+    expect(row).not_to_contain_text("承認済み")
+    click("差し戻す")
+    expect(page.locator('h1[aria-busy="false"]')).to_be_visible()
+    reviews=api(path+"/reviews?workspace="+silent)
+    assert [r["data"]["action"] for r in reviews]==["approve","edit","return"]
+    assert all(r["data"]["edition"]==2 and r["data"]["destination"]=="demo-alt" for r in reviews)
+    api(path+"/reviews?workspace="+names[0],status=404)
+    search=page.get_by_label("検索",exact=True)
+    search.fill(task)
+    click("検索")
+    expect(page.locator('h1[aria-busy="false"]')).to_be_visible()
+    expect(row).to_be_visible()
+    for width in (1280,360):
+        page.set_viewport_size(dict(width=width,height=900))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.screenshot(path=f"artifacts/library-channel-{width}.png",full_page=True)
+    row.get_by_label("判断理由").fill("この画面だけの入力")
+    picker.select_option(names[0])
+    expect(page.get_by_text(baseline[0]["id"],exact=True)).to_be_visible()
+    expect(search).to_have_value("")
+    expect(page.get_by_label("判断理由")).to_have_value("")
+    expect(row).to_have_count(0)
+    expect(page.get_by_text("宛先　未接続",exact=False)).to_be_visible()
+    assert api("/library?workspace="+names[0])==baseline
+    assert api("/channels/space-demo/connection")["grant"]==original
     browser.close()

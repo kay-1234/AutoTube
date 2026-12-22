@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def click(name,scope=page):
         scope.get_by_role("button",name=name,exact=True).click(timeout=4000)
     click("ライブラリ")
-    with page.expect_response("**/callbacks"):
+    with page.expect_response("**/callbacks?workspace=space-demo"):
         click("疑似連携 · demo-jp")
     page.wait_for_load_state("networkidle")
     row=page.locator("article").filter(has_text="品質確認済み").first
@@ -41,8 +41,12 @@ with sync_playwright() as p:
         page.set_viewport_size(dict(width=w,height=850))
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.screenshot(path=f"artifacts/review-{w}.png",full_page=True)
+    production=row.locator("small").inner_text()
     row.get_by_label("タイトル").fill("編集後")
     click("編集保存",row)
+    expect(page.get_by_label("検索")).to_have_value(production)
+    expect(row.locator("small")).to_have_text(production)
+    expect(row.get_by_role("heading")).to_have_text("編集後")
     expect(row).not_to_contain_text("承認済み")
     click("疑似連携 · demo-jp")
     expect(row.get_by_label("合成表示")).not_to_be_checked()
